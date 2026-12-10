@@ -100,6 +100,15 @@ code, .mono {
 ol.steps { padding-left: 1.2rem; }
 ol.steps li { margin: 0.28rem 0; }
 
+ol.mcq > li { margin: 0.95rem 0 1.15rem; }
+ol.mcq ul { list-style: none; padding-left: 0; margin: 0.25rem 0; }
+ol.mcq .answer {
+  margin: 0.35rem 0 0;
+  padding: 0.35rem 0.55rem;
+  background: #eef6ea;
+  border-left: 3px solid #2f6b3a;
+}
+
 footer {
   margin-top: 2rem;
   color: var(--muted);

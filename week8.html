@@ -128,6 +128,89 @@
     <li>At scale, faults are normal, and handling only crashes is not enough.</li>
     <li><code>listen()</code> marks the socket passive so it will accept connections. A socket is an IP address plus a port. The handshake order is synchronise, synchronise-acknowledge, acknowledge.</li>
   </ol>
+  <h2>Practice questions</h2>
+  <ol class="mcq">
+    <li>
+      <p>On the server side of a TCP connection, <code>listen()</code></p>
+      <ul>
+        <li>A. actively polls the network for new clients</li>
+        <li>B. establishes the connection immediately</li>
+        <li>C. marks the socket as passive, so it will accept incoming connection requests</li>
+        <li>D. sends an acknowledgement to the client</li>
+      </ul>
+      <p class="answer"><strong>C.</strong> The server order is <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>. The client calls <code>connect</code>, which starts the handshake.</p>
+    </li>
+    <li>
+      <p>A socket is uniquely identified by</p>
+      <ul>
+        <li>A. MAC address and IP address</li>
+        <li>B. IP address and port number</li>
+        <li>C. hostname and subnet mask</li>
+        <li>D. network interface card and protocol</li>
+      </ul>
+      <p class="answer"><strong>B.</strong> A TCP connection is two sockets: the client’s IP and port, and the server’s IP and port.</p>
+    </li>
+    <li>
+      <p>The TCP three-way handshake is</p>
+      <ul>
+        <li>A. acknowledge, then synchronise, then data</li>
+        <li>B. synchronise, then synchronise-acknowledge, then acknowledge</li>
+        <li>C. bind, then listen, then get</li>
+        <li>D. request, then packet, then HTML</li>
+      </ul>
+      <p class="answer"><strong>B.</strong></p>
+    </li>
+    <li>
+      <p>TCP provides</p>
+      <ul>
+        <li>A. a reliable ordered stream of bytes, retransmission, congestion control, and flow control</li>
+        <li>B. the forwarding table that maps an IP range to a link</li>
+        <li>C. the language a web page is written in</li>
+        <li>D. a dedicated telephone-style circuit</li>
+      </ul>
+      <p class="answer"><strong>A.</strong> B is IP routing. C is HTML. HTTP is how the page is requested, for example <code>GET / HTTP/1.1</code> and <code>HTTP/1.1 200 OK</code>.</p>
+    </li>
+    <li>
+      <p>A network packet is</p>
+      <ul>
+        <li>A. a dedicated connection held open for the whole response</li>
+        <li>B. a small piece of a larger message, forwarded independently, typically up to 1,500 bytes</li>
+        <li>C. the round-trip time of a path</li>
+        <li>D. a router’s forwarding table</li>
+      </ul>
+      <p class="answer"><strong>B.</strong> There is no dedicated connection. The path rate is limited by the slowest link, and available capacity falls further when other traffic shares it.</p>
+    </li>
+    <li>
+      <p>A fault differs from a failure because</p>
+      <ul>
+        <li>A. a fault is one component working incorrectly, and a failure is the whole system failing</li>
+        <li>B. a fault always stops the machine</li>
+        <li>C. a failure can be masked, and a fault cannot</li>
+        <li>D. faults are rare exceptions at large scale</li>
+      </ul>
+      <p class="answer"><strong>A.</strong> A fault can be masked so the user still gets the right answer. At scale, faults happen all the time, and they are not all crashes.</p>
+    </li>
+    <li>
+      <p>A provider announces a route as better than it is, so that traffic is attracted and profit rises. This is a</p>
+      <ul>
+        <li>A. crash fault</li>
+        <li>B. rational fault</li>
+        <li>C. Byzantine fault only when a hacker is involved</li>
+        <li>D. network partition</li>
+      </ul>
+      <p class="answer"><strong>B.</strong> Crash means the node stops. Byzantine means arbitrary behaviour: lie, tamper, attack, or corrupt data. A hacked node is Byzantine.</p>
+    </li>
+    <li>
+      <p>Every server stores a different part of the data, and each part is also copied. That organisation is</p>
+      <ul>
+        <li>A. replication only</li>
+        <li>B. a network partition</li>
+        <li>C. hybrid</li>
+        <li>D. SMP</li>
+      </ul>
+      <p class="answer"><strong>C.</strong> Replication means every server holds a full copy. Splitting the data is a data partition, which is not the same as a cut network link.</p>
+    </li>
+  </ol>
   <footer>Week 8 Lecture 1 and the Week 10 class-test slides on client–server, HTTP, packets, TCP, faults, and the three architecture pictures.</footer>
 </main>
 </body>

@@ -125,6 +125,90 @@
     <li>Pick SMP, NUMA, or shared-nothing from a one-line description (uniform shared memory vs local-faster vs message passing).</li>
     <li>Amdahl number: f = 0.4 and a 10× parallel part → about 1.56, and the ceiling if the parallel part is free → about 1.67. Strong vs weak vs eventual consistency is also defined in this week, and again in Week 9.</li>
   </ol>
+  <h2>Practice questions</h2>
+  <ol class="mcq">
+    <li>
+      <p>A race condition is a software bug because</p>
+      <ul>
+        <li>A. the outcome depends on the order of concurrent instructions</li>
+        <li>B. two threads read the same immutable value</li>
+        <li>C. a lock is held for too long</li>
+        <li>D. the network drops a packet</li>
+      </ul>
+      <p class="answer"><strong>A.</strong> Concurrent updates to the same state. Read-only access to immutable data does not race. Consequences include wrong results, corruption, missing data, and crashes.</p>
+    </li>
+    <li>
+      <p>Locking prevents two processes using the same data at once. It can still deadlock when</p>
+      <ul>
+        <li>A. one process waits for a resource held by another in the group</li>
+        <li>B. processes are not allowed to share a database</li>
+        <li>C. tasks cannot run in parallel at all</li>
+        <li>D. every thread only reads</li>
+      </ul>
+      <p class="answer"><strong>A.</strong> In the bank trace each thread holds one account lock and waits for the other. In the dining philosophers, each holds the left fork and waits for the right.</p>
+    </li>
+    <li>
+      <p>More parallelism is not always better because of</p>
+      <ul>
+        <li>A. communication overhead</li>
+        <li>B. data traffic between cores</li>
+        <li>C. tasks left waiting on each other</li>
+        <li>D. all of the above</li>
+        <li>E. none of the above</li>
+      </ul>
+      <p class="answer"><strong>D.</strong> Past a sweet spot, extra cores can slow the run. The lecture limits are Amdahl’s law, dependencies, communication overhead, and heterogeneity.</p>
+    </li>
+    <li>
+      <p>A program takes 100 seconds. 40% of it is sped up by 10×. The overall speedup is about</p>
+      <ul>
+        <li>A. 10</li>
+        <li>B. 4</li>
+        <li>C. 1.56</li>
+        <li>D. 0.4</li>
+      </ul>
+      <p class="answer"><strong>C.</strong> 40 s becomes 4 s, 60 s stays, total 64 s, and 100/64 = 1.56. If that 40% were free, the ceiling is 1/0.6 ≈ 1.67.</p>
+    </li>
+    <li>
+      <p>Which memory organisation gives every CPU the same latency to every byte?</p>
+      <ul>
+        <li>A. NUMA</li>
+        <li>B. Shared-nothing</li>
+        <li>C. SMP</li>
+        <li>D. A wide-area network</li>
+      </ul>
+      <p class="answer"><strong>C.</strong> SMP is simple and easy to load-balance, and it stops scaling at about 10 processors. NUMA is faster for local memory (about 2–3×; Nehalem 65 ns local vs 105 ns remote). Shared-nothing needs a message for remote data.</p>
+    </li>
+    <li>
+      <p>Sequential consistency means</p>
+      <ul>
+        <li>A. every read returns the value written by the latest wall-clock update</li>
+        <li>B. the result matches some sequential order that keeps each core’s program order</li>
+        <li>C. updates become visible only after a long delay</li>
+        <li>D. locks are never required</li>
+      </ul>
+      <p class="answer"><strong>B.</strong> Strong consistency is A. Eventual consistency is the case where, if updates stop, every read eventually returns the latest value.</p>
+    </li>
+    <li>
+      <p>One lock around the whole critical section, compared with one lock per account, is</p>
+      <ul>
+        <li>A. more concurrent, and prone to opposite-order deadlock</li>
+        <li>B. simpler and free of lock-order deadlock, but a scalability bottleneck</li>
+        <li>C. required by Amdahl’s law</li>
+        <li>D. the Chandy/Misra rule</li>
+      </ul>
+      <p class="answer"><strong>B.</strong> One lock per variable allows transfers on different accounts to overlap, and deadlocks when Alice and Bob are locked in opposite orders.</p>
+    </li>
+    <li>
+      <p>In the Chandy/Misra dining philosophers solution, a philosopher who is asked for a fork</p>
+      <ul>
+        <li>A. always keeps it</li>
+        <li>B. cleans a dirty fork and gives it up, and keeps a clean fork</li>
+        <li>C. asks the waiter for permission first</li>
+        <li>D. picks up the higher-numbered fork first</li>
+      </ul>
+      <p class="answer"><strong>B.</strong> Forks start dirty. After eating, that philosopher’s forks are dirty. C is the lock-manager solution. D is the opposite of the resource-hierarchy rule, which takes the lower number first.</p>
+    </li>
+  </ol>
   <footer>Week 7 Lecture 1, Week 7 Lecture 2, Week 10 class-test definitions of scalability and race condition.</footer>
 </main>
 </body>

@@ -118,7 +118,70 @@
     <li>The LLM recommends. The safety gate decides. Disagreement uses the reflex rule.</li>
     <li>Kubernetes runs the containers. The agent decides whether to ask for a scale.</li>
   </ol>
-  <footer>Week 6 Lab.pdf only. No formula in this lab.</footer>
+  <h2>Practice questions</h2>
+  <ol class="mcq">
+    <li>
+      <p>The rule-based agent sees CPU 98% and 2 replicas. It should</p>
+      <ul>
+        <li>A. SCALE_UP by one</li>
+        <li>B. SCALE_DOWN by one</li>
+        <li>C. ALERT, and not scale</li>
+        <li>D. DO_NOTHING, because 98 is below the alert line</li>
+      </ul>
+      <p class="answer"><strong>C.</strong> CPU above 95% is an alert. SCALE_UP is CPU above 70% and replicas below 4. SCALE_DOWN is CPU below 25% and replicas above 1. Anything else is DO_NOTHING, including CPU 50.</p>
+    </li>
+    <li>
+      <p>Starting from 2 replicas, CPU 76 in the multi-agent run should finish at</p>
+      <ul>
+        <li>A. 1 replica</li>
+        <li>B. 2 replicas</li>
+        <li>C. 3 replicas</li>
+        <li>D. 5 replicas</li>
+      </ul>
+      <p class="answer"><strong>C.</strong> Decision is SCALE_UP, Safety approves, and the verified count is 3. The policy will not go above 4 or below 1.</p>
+    </li>
+    <li>
+      <p>In the LLM agent, who is allowed to change Kubernetes?</p>
+      <ul>
+        <li>A. the language model, directly</li>
+        <li>B. the deterministic safety gate, after it checks the recommendation</li>
+        <li>C. either, and a disagreement is resolved by the model</li>
+        <li>D. Ollama, by scaling the Deployment itself</li>
+      </ul>
+      <p class="answer"><strong>B.</strong> The model only recommends. If it disagrees with the reflex rule, or the policy is ambiguous, the action falls back to the reflex rule.</p>
+    </li>
+    <li>
+      <p>The Part C agents are</p>
+      <ul>
+        <li>A. separate Azure VMs</li>
+        <li>B. separate Kubernetes Pods</li>
+        <li>C. roles inside one Python process, coordinated by the Orchestrator</li>
+        <li>D. a replacement for MicroK8s</li>
+      </ul>
+      <p class="answer"><strong>C.</strong> Monitoring reads CPU and replicas. Decision picks the action. Safety rejects an unknown or out-of-range action. Execution sends the approved command. The loop is Observe → Decide → Validate → Act → Verify.</p>
+    </li>
+    <li>
+      <p>Kubernetes orchestration and agent orchestration differ because</p>
+      <ul>
+        <li>A. Kubernetes decides the policy, and the agent runs the containers</li>
+        <li>B. Kubernetes deploys, scales, and recovers containers, and the agent decides whether to request a scale</li>
+        <li>C. they are the same loop</li>
+        <li>D. the agent replaces <code>kubectl scale</code> with no cluster involved</li>
+      </ul>
+      <p class="answer"><strong>B.</strong></p>
+    </li>
+    <li>
+      <p><code>curl</code> to the Ollama API is refused. The handout says to</p>
+      <ul>
+        <li>A. copy the Python out of the PDF</li>
+        <li>B. run <code>ollama serve</code> in another terminal</li>
+        <li>C. delete the Deployment</li>
+        <li>D. raise the replica limit above 4</li>
+      </ul>
+      <p class="answer"><strong>B.</strong> Model missing: <code>ollama pull llama3.2:1b</code>. <code>microk8s: command not found</code>: check <code>snap list microk8s</code>. Pods not Ready: <code>sudo microk8s kubectl describe pods</code>. A <code>TabError</code> means download the <code>.py</code> file again instead of copying it from the handout.</p>
+    </li>
+  </ol>
+  <footer>Week 6 Lab. The pattern is Observe → Decide → Validate → Act → Verify.</footer>
 </main>
 </body>
 </html>
