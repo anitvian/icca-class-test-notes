@@ -22,55 +22,30 @@
   </div>
 </header>
 <main class="wrap">
-  <p class="lead">Revision notes for the class test, in the order of the Week 10 topic list. Each page has the definitions, comparisons, and the mock-style answers.</p>
+  <p class="lead">Class Test 02. In person, exam conditions, auto-submit.</p>
 
-  <div class="callout">
-    <strong>The paper (Week 10 slides).</strong>
-    <ul>
-      <li>40 minutes, 36 questions, auto-submit, in person. Bring your student card. No late starts.</li>
-      <li>35 multiple choice, 1 matching question.</li>
-      <li>CO4219/CO7219: Friday 11 December, 09:30, David Wilson PC Lab 1.011.</li>
-      <li>Named topics: Week 7 concurrency and scalability; Week 8 consistency, faults and failures; Week 9 CAP theorem and GPU computing.</li>
-    </ul>
-  </div>
-
-  <h2>How the files line up with the test weeks</h2>
+  <h2>When and where</h2>
   <table>
-    <thead><tr><th>Test week (Week 10 slide)</th><th>File you have</th><th>What to revise</th></tr></thead>
+    <thead><tr><th>Module</th><th>When</th><th>Room</th></tr></thead>
     <tbody>
-      <tr><td>Week 7</td><td>Week 7 Lecture 1 and Lecture 2 (both titled Lecture 5)</td><td>Parallelism, Amdahl, race conditions, locks, deadlock, SMP / NUMA / shared-nothing</td></tr>
-      <tr><td>Week 8</td><td>Week 8 Lecture 1 (Lecture 6: Faults, Failures and CAP) plus the internet slides in Week 10</td><td>Packets, IP, TCP, fault vs failure, crash / rational / Byzantine</td></tr>
-      <tr><td>Week 9</td><td>Week 8 Lecture 2 (CAP, Paxos, ACID, BASE) and Week 9 Lecture 1 (CPU vs GPU)</td><td>CAP pairs, consensus, BASE, GPU energy and when a GPU helps</td></tr>
-      <tr><td>Not on the topic list</td><td>Week 6 Lab = Lab 5, Agentic orchestration</td><td>Only if a question is about the lab. The mock did not use it.</td></tr>
+      <tr><td>CO4219 / CO7219</td><td>Friday 11 December, 09:30</td><td>David Wilson PC Lab 1.011. Everyone sits this paper here.</td></tr>
+      <tr><td>CO3219</td><td>Thursday 10 December, 14:30</td><td>Percy Gee Computer Lab 4.01 or 4.02, or Charles Wilson 301. Check your timetable for the room.</td></tr>
     </tbody>
   </table>
+  <ul>
+    <li>40 minutes.</li>
+    <li>36 questions: 35 multiple choice and 1 matching question.</li>
+    <li>The paper submits itself when the time ends.</li>
+    <li>Bring your student card. No late starts.</li>
+  </ul>
 
-  <h2>What Mock Test 02 actually asked</h2>
-  <p>Formative, 10 questions, 1 mark each. Eight multiple choice, two true/false. This attempt scored 5/10. Answers for the five that were missed are on the week pages.</p>
+  <h2>Topics</h2>
   <table>
-    <thead><tr><th>Q</th><th>Mark</th><th>Tests</th><th>Go to</th></tr></thead>
+    <thead><tr><th>Week</th><th>On the paper</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>0</td><td>Paxos solves distributed consensus (crash faults)</td><td><a href="week9-cap.html">Week 9 CAP</a></td></tr>
-      <tr><td>2</td><td>0</td><td>During a partition, the trade-off is consistency vs availability</td><td><a href="week9-cap.html">Week 9 CAP</a></td></tr>
-      <tr><td>3</td><td>1</td><td>Deadlock: each waits for a resource another holds</td><td><a href="week7.html">Week 7</a></td></tr>
-      <tr><td>4</td><td>1</td><td>More parallelism is not always better</td><td><a href="week7.html">Week 7</a></td></tr>
-      <tr><td>5</td><td>1</td><td>Race condition: result depends on timing / order</td><td><a href="week7.html">Week 7</a></td></tr>
-      <tr><td>6</td><td>0</td><td><code>listen()</code> marks the server socket passive so it can accept connections</td><td><a href="week8.html">Week 8</a></td></tr>
-      <tr><td>7</td><td>0</td><td>Basic Paxos is not master–slave. Replicas outvote each other</td><td><a href="week9-cap.html">Week 9 CAP</a></td></tr>
-      <tr><td>8</td><td>1</td><td>BASE is used to design an AP system</td><td><a href="week9-cap.html">Week 9 CAP</a></td></tr>
-      <tr><td>9</td><td>1</td><td>A socket is an IP address and a port number</td><td><a href="week8.html">Week 8</a></td></tr>
-      <tr><td>10</td><td>0</td><td>Two-phase commit ensures atomicity of a distributed transaction</td><td><a href="week9-cap.html">Week 9 CAP</a></td></tr>
-    </tbody>
-  </table>
-
-  <h2>Mark weight in the mock</h2>
-  <table>
-    <thead><tr><th>Block</th><th>Questions</th><th>Marks</th></tr></thead>
-    <tbody>
-      <tr><td>Consensus, CAP, BASE, 2PC</td><td>1, 2, 7, 8, 10</td><td>5 — highest</td></tr>
-      <tr><td>Concurrency</td><td>3, 4, 5</td><td>3</td></tr>
-      <tr><td>TCP sockets</td><td>6, 9</td><td>2 — <code>listen()</code>, and IP + port</td></tr>
-      <tr><td>GPU, fault types, Amdahl numbers, replication diagrams</td><td>none</td><td>0 in the mock, still on the Week 10 topic list</td></tr>
+      <tr><td>7</td><td>Concurrency and scalability: parallel programming, Amdahl’s law, threads and processes, consistency and synchronisation, mutual exclusion and locking</td><td><a href="week7.html">Week 7</a></td></tr>
+      <tr><td>8</td><td>Consistency, faults and failures: TCP, packets, IP addresses, routing and paths, fault types, fault tolerance, consistency models</td><td><a href="week8.html">Week 8</a></td></tr>
+      <tr><td>9</td><td>CAP theorem and GPU computing: consensus and partitioning, ACID and BASE, CPU vs GPU, energy and power</td><td><a href="week9-cap.html">CAP</a> · <a href="week9-gpu.html">GPU</a></td></tr>
     </tbody>
   </table>
 
