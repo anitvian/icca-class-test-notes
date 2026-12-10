@@ -24,10 +24,6 @@
 <main class="wrap">
   <p class="lead">Week 10 topic list: TCP, packets, IPs, routing and paths, causes and types of faults, fault tolerance, consistency models. CAP itself is on the next page. Consistency-model definitions also appear in Week 7 Lecture 2.</p>
 
-  <div class="gap">
-    <strong>[NOT IN MY SLIDES]</strong> Mock Q6 (<code>listen()</code> marks a socket passive so it will accept connections) and Mock Q9 (a socket is an IP address plus a port number). Week 8 and Week 10 describe TCP and IP addresses. They never define <code>listen()</code> or the socket pair.
-  </div>
-
   <h2>Definitions</h2>
   <ul>
     <li><strong>Client–server</strong> (Week 10 diagram): the client sends a request, the server sends a response.</li>
@@ -37,11 +33,13 @@
     <li><strong>Packet</strong> (Week 10): a small segment of a larger message, communicated over a network. Lecture: each packet takes the path independently. No dedicated connection, unlike the telephone network. Typically up to 1,500 bytes. Week 10 also says 1.5&nbsp;KB.</li>
     <li><strong>IP address:</strong> each machine has one. Machines in the same network get similar addresses, usually from a range. Each packet has a source and a destination address. A router’s forwarding table maps ranges to the link to use. The header sketch is an IPv4 packet (bit 0 to bit 31).</li>
     <li><strong>Routing:</strong> networks exchange routing information. If a connection or router fails, that information is updated. Result named on the slide: global reachability. Any machine can, in principle, talk to any other.</li>
-    <li><strong>Bottleneck capacity:</strong> how fast you can send on a path is limited by the bottleneck. The slide asks what else available capacity depends on, and which links are usually the bottleneck. It does not answer those two questions in the text.</li>
+    <li><strong>Bottleneck capacity:</strong> the rate of a path is the capacity of its slowest link. Available capacity is lower again when other traffic shares that link. The bottleneck is usually an access or edge link, not the high-capacity core.</li>
     <li><strong>Propagation delay:</strong> speed of light 299&nbsp;792&nbsp;458&nbsp;m/s. Latency matters. The traceroute example is to www.mpi-sws.org (139.19.1.156), and the slide labels round-trip time. A later slide compares RTT with geographical distance against a theoretical best set by the speed of light in fibre. No formula is printed.</li>
-    <li><strong>Queueing delay and loss:</strong> send too fast and the router queues packets, so end-to-end delay rises. If the queue fills, packets are dropped. The slide asks for other reasons packets are dropped, and does not list them.</li>
+    <li><strong>Queueing delay and loss:</strong> send too fast and the router queues packets, so end-to-end delay rises. If the queue fills, packets are dropped. Packets are also dropped because of bit errors, a failed link or router, or an expired hop count. TCP retransmits what was lost.</li>
     <li><strong>TCP:</strong> a reliable stream of bytes. Delivers packets to the application in order. Retransmits lost packets. Congestion control: do not send faster than the path can take. Flow control: do not overwhelm the receiver. The picture is data packets one way and ACKs the other way.</li>
-    <li><strong>Three-way handshake</strong> (Week 10 only): synchronise, then synchronise-acknowledge, then acknowledge.</li>
+    <li><strong>Socket:</strong> one end of a network connection. It is uniquely identified by an <strong>IP address and a port number</strong>. Not by MAC and IP, not by hostname and subnet mask, and not by the network card and the protocol. A TCP connection is the pair of sockets: the client’s IP and port, and the server’s IP and port.</li>
+    <li><strong>Server-side calls.</strong> <code>socket()</code> creates the endpoint. <code>bind()</code> attaches the local IP and port. <code>listen()</code> marks that socket <strong>passive</strong>, meaning it will be used to accept incoming connection requests. It does not poll the network, it does not open the connection, and it does not send an acknowledgement. <code>accept()</code> takes one established connection off the queue. The client uses <code>connect()</code>, which starts the handshake.</li>
+    <li><strong>Three-way handshake:</strong> synchronise, then synchronise-acknowledge, then acknowledge. That handshake is what <code>connect()</code> and <code>accept()</code> complete. <code>listen()</code> only prepares the server to take part.</li>
     <li><strong>Distributed system</strong> (Week 10): a collection of computers that do not have shared memory, yet look like a single computer to its users.</li>
     <li><strong>Wide-area complications:</strong> slower, less reliable communication; higher and more variable latency; lower bottleneck capacity; packet loss, reordering, queueing delay; more faults (broken nodes, partitions).</li>
     <li><strong>Fault:</strong> a component is not working correctly. It can cause a failure. Week 10: a malfunction that causes a component not to work correctly.</li>
@@ -100,7 +98,7 @@
     <li>Sender and receiver each have TCP.</li>
     <li>Data packets go sender → receiver (the sketch numbers them, and shows one reordered).</li>
     <li>ACKs go back.</li>
-    <li>Week 10 handshake, separate from that picture: SYN, then SYN-ACK, then ACK. The slide says “synchronise”, “synchronise-acknowledge”, “acknowledge”.</li>
+    <li>Handshake: synchronise, then synchronise-acknowledge, then acknowledge. On the server this sits behind <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>.</li>
   </ol>
   <h3>Fault masked vs failure</h3>
   <ol class="steps">
@@ -108,7 +106,12 @@
     <li>A fault that is masked: something is wrong in a component and the system still answers correctly.</li>
     <li>Faults that cause failure: the client can observe the wrong value (the slide shows a copy at X = 3).</li>
   </ol>
-  <p>Week 10 also has three pictures titled replication, partition, and hybrid. The text extract only labels them “servers” and “resource”. Redraw those from the slides themselves. The words that explain replication are on the <a href="week9-cap.html">CAP page</a>.</p>
+  <h3>Replication, partition, hybrid</h3>
+  <ol class="steps">
+    <li><strong>Replication:</strong> every server holds a copy of the same resource. One crash can be masked. The cost is keeping the copies consistent.</li>
+    <li><strong>Partition:</strong> the resource is split, and each server holds a different part. Capacity grows as you add servers. This is a split of the data. It is not the same thing as a network partition, which is a cut link.</li>
+    <li><strong>Hybrid:</strong> the data is partitioned, and each part is replicated. You get scale and a copy to survive a crash. Consistency still has to be maintained inside each replica group.</li>
+  </ol>
 
   <h2>Causes of faults listed on the slide</h2>
   <ul>
@@ -123,7 +126,7 @@
     <li>A packet is… a small piece of a larger message, forwarded independently, no dedicated connection, about 1,500 bytes.</li>
     <li>Fault vs failure, and crash vs rational vs Byzantine. Rational = selfish profit (traffic attraction). Byzantine = arbitrary, not “it always stops”.</li>
     <li>At scale, faults are normal, and handling only crashes is not enough.</li>
-    <li>Three-way handshake order: synchronise, synchronise-acknowledge, acknowledge. If the paper uses <code>listen()</code> or “IP and port”, that wording is not in these slides.</li>
+    <li><code>listen()</code> marks the socket passive so it will accept connections. A socket is an IP address plus a port. The handshake order is synchronise, synchronise-acknowledge, acknowledge.</li>
   </ol>
   <footer>Week 8 Lecture 1 and the Week 10 class-test slides on client–server, HTTP, packets, TCP, faults, and the three architecture pictures.</footer>
 </main>

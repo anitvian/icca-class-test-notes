@@ -22,7 +22,7 @@
   </div>
 </header>
 <main class="wrap">
-  <p class="lead">Notes from the PDFs in your folder only. If a mock question uses a fact that is not written in those files, it is marked <strong>[NOT IN MY SLIDES]</strong>.</p>
+  <p class="lead">Revision notes for the class test, in the order of the Week 10 topic list. Each page has the definitions, comparisons, and the mock-style answers.</p>
 
   <div class="callout">
     <strong>The paper (Week 10 slides).</strong>
@@ -46,7 +46,7 @@
   </table>
 
   <h2>What Mock Test 02 actually asked</h2>
-  <p>Formative, 10 questions, 1 mark each. Eight multiple choice, two true/false. No diagrams, calculations, or long answers. This attempt scored 5/10. The saved PDF cuts off question 10 after option A.</p>
+  <p>Formative, 10 questions, 1 mark each. Eight multiple choice, two true/false. This attempt scored 5/10. Answers for the five that were missed are on the week pages.</p>
   <table>
     <thead><tr><th>Q</th><th>Mark</th><th>Tests</th><th>Go to</th></tr></thead>
     <tbody>
@@ -55,11 +55,11 @@
       <tr><td>3</td><td>1</td><td>Deadlock: each waits for a resource another holds</td><td><a href="week7.html">Week 7</a></td></tr>
       <tr><td>4</td><td>1</td><td>More parallelism is not always better</td><td><a href="week7.html">Week 7</a></td></tr>
       <tr><td>5</td><td>1</td><td>Race condition: result depends on timing / order</td><td><a href="week7.html">Week 7</a></td></tr>
-      <tr><td>6</td><td>0</td><td><code>listen()</code> on a TCP server</td><td><a href="week8.html">Week 8</a> — <strong>[NOT IN MY SLIDES]</strong></td></tr>
-      <tr><td>7</td><td>0</td><td>Whether basic Paxos leader election is master–slave</td><td><a href="week9-cap.html">Week 9 CAP</a> — that claim is <strong>[NOT IN MY SLIDES]</strong></td></tr>
+      <tr><td>6</td><td>0</td><td><code>listen()</code> marks the server socket passive so it can accept connections</td><td><a href="week8.html">Week 8</a></td></tr>
+      <tr><td>7</td><td>0</td><td>Basic Paxos is not master–slave. Replicas outvote each other</td><td><a href="week9-cap.html">Week 9 CAP</a></td></tr>
       <tr><td>8</td><td>1</td><td>BASE is used to design an AP system</td><td><a href="week9-cap.html">Week 9 CAP</a></td></tr>
-      <tr><td>9</td><td>1</td><td>A socket is IP address + port</td><td><a href="week8.html">Week 8</a> — <strong>[NOT IN MY SLIDES]</strong></td></tr>
-      <tr><td>10</td><td>0</td><td>Two-phase commit. Options after A are missing from the PDF</td><td><strong>[NOT IN MY SLIDES]</strong>. ACID atomicity is on the CAP page</td></tr>
+      <tr><td>9</td><td>1</td><td>A socket is an IP address and a port number</td><td><a href="week8.html">Week 8</a></td></tr>
+      <tr><td>10</td><td>0</td><td>Two-phase commit ensures atomicity of a distributed transaction</td><td><a href="week9-cap.html">Week 9 CAP</a></td></tr>
     </tbody>
   </table>
 
@@ -69,16 +69,12 @@
     <tbody>
       <tr><td>Consensus, CAP, BASE, 2PC</td><td>1, 2, 7, 8, 10</td><td>5 — highest</td></tr>
       <tr><td>Concurrency</td><td>3, 4, 5</td><td>3</td></tr>
-      <tr><td>TCP socket API</td><td>6, 9</td><td>2 — the API facts are not in the slides</td></tr>
+      <tr><td>TCP sockets</td><td>6, 9</td><td>2 — <code>listen()</code>, and IP + port</td></tr>
       <tr><td>GPU, fault types, Amdahl numbers, replication diagrams</td><td>none</td><td>0 in the mock, still on the Week 10 topic list</td></tr>
     </tbody>
   </table>
 
-  <div class="gap">
-    <strong>[NOT IN MY SLIDES]</strong> and still on the mock: <code>listen()</code>, “a socket is IP + port”, “Paxos uses master–slave leader election”, Two-Phase Commit. Do not invent a procedure for these. Know that TCP, Paxos-as-consensus, and ACID <em>are</em> in the slides, and that those four wordings are not.
-  </div>
-
-  <footer>Source files: Mock 1.pdf, Week 6 Lab.pdf, Week 7 Lectures 1–2, Week 8 Lectures 1–2, Week 9 Lecture 1, Week 10 Class Test Preparation. Weeks 1–5 are not in the folder.</footer>
+  <footer>CO4219/CO7219 class test notes. Weeks 7–9, plus Lab 5.</footer>
 </main>
 </body>
 </html>

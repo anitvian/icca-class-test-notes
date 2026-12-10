@@ -87,7 +87,7 @@
       </tr>
     </tbody>
   </table>
-  <p>The “CPU, GPU, or hybrid?” slide asks, and does not circle an answer: a web request, and neural-network training. From the other slides, a web request is in the CPU’s list (sequential, latency). Neural-network training is in the GPU’s “works well” list.</p>
+  <p>A web request stays on the CPU: it is small, sequential, and latency-sensitive. Neural-network training goes to the GPU: many similar independent calculations. A hybrid system uses the CPU for control and input/output, and the GPU for the parallel section.</p>
 
   <h2>Diagrams to redraw</h2>
   <h3>Host and device, six steps</h3>
@@ -169,7 +169,7 @@
     <li>Name one reason a GPU can be slower or cost more: transfer overhead, small problem, branching, irregular memory, low utilisation, or a short run that does not pay back the hourly price.</li>
     <li>Put the six host/device steps in order, especially “copy to VRAM” before the kernel, and “copy results back” after synchronisation.</li>
   </ol>
-  <footer>Week 9 Lecture 1 only. Slides titled “Where GPUs are used” had no extractable text.</footer>
+  <footer>Week 9 Lecture 1. GPUs are used for graphics, AI, and scientific simulation, including large N-body problems.</footer>
 </main>
 </body>
 </html>

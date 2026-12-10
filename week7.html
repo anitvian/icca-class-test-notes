@@ -31,7 +31,7 @@
     <li><strong>SMP:</strong> cores share one memory. Any core can access any byte at the same speed.</li>
     <li><strong>Speedup</strong> with n cores: completion time with one core, divided by completion time with n cores. More processors help only up to a point.</li>
     <li><strong>Coarse-grain vs fine-grain:</strong> how big a task each core gets. Frequent coordination means cores spend most of their time communicating. Coarse-grain is usually more efficient (sort a million numbers per core, not three).</li>
-    <li><strong>Race condition</strong> (Lecture 2): the result depends on the exact timing of two threads, that is the order of instructions. Reason: concurrent updates to the same state. Week 10 wording: a fault that occurs when the outcome depends on the order of instructions in concurrent processes.</li>
+    <li><strong>Race condition</strong> (Lecture 2): the result depends on the exact timing of two threads, that is the order of instructions. Reason: concurrent updates to the same state. Week 10 wording: a fault that occurs when the outcome depends on the order of instructions in concurrent processes. Consequences: wrong results, corrupted data, lost or missing updates, and crashes. If every thread only reads immutable shared data, there is no race, because the order cannot change the result.</li>
     <li><strong>Critical section:</strong> the code where other cores touching the same resources will cause problems.</li>
     <li><strong>Mutual exclusion:</strong> only one core (or machine) executes the critical section at a time.</li>
     <li><strong>Lock:</strong> <code>LOCK(X)</code> locks X and continues if it is free, otherwise waits. <code>UNLOCK(X)</code> unlocks it if it is locked.</li>
@@ -41,8 +41,6 @@
     <li><strong>Weak consistency:</strong> after an update completes, accesses do not necessarily return the new value until some condition is met. Example: the update must reach all replicas.</li>
     <li><strong>Eventual consistency:</strong> a form of weak consistency. If no more updates are made, eventually all reads return the latest value. Variants named on the slide, not defined: causal consistency, read-your-writes, monotonic writes.</li>
   </ul>
-  <div class="gap"><strong>[NOT IN MY SLIDES]</strong> The race-condition slide asks whether a race can happen if every thread only reads immutable shared data. It does not print the answer. The mock’s list of consequences (corruption, crash, missing data, wrong result) is also not written out. The bank example shows wrong balances.</div>
-
   <h2>Comparisons</h2>
   <table>
     <thead><tr><th></th><th>SMP</th><th>NUMA</th><th>Shared-nothing</th></tr></thead>
@@ -55,7 +53,7 @@
   <table>
     <thead><tr><th></th><th>One lock around the whole critical section</th><th>One lock per variable (Alice’s balance, Bob’s balance)</th></tr></thead>
     <tbody>
-      <tr><td>What the slide says</td><td>Option 1. The slide asks for pros and cons and does not list them.</td><td>Option 2. Same: pros and cons are asked, not listed. This is the option that deadlocks in the worked trace, because the two threads take the two locks in opposite orders.</td></tr>
+      <tr><td>Effect</td><td>Simple and deadlock-free. The whole transfer is atomic. Scalability is poor: every transfer waits on the same lock, so extra cores sit idle. This is the scalability cost of mutual exclusion.</td><td>Transfers on different accounts can run at the same time, so it scales better. Deadlock appears when two threads take Alice’s lock and Bob’s lock in opposite orders, which is the worked trace.</td></tr>
     </tbody>
   </table>
   <table>
@@ -71,8 +69,8 @@
   <table>
     <thead><tr><th>Deadlock response (dining philosophers)</th><th>Rule on the slide</th></tr></thead>
     <tbody>
-      <tr><td>Lock manager</td><td>A waiter. Philosophers must ask before picking up any fork. Slide asks what this does to scalability, and does not answer.</td></tr>
-      <tr><td>Resource hierarchy</td><td>Number the forks. Always pick up the lower number first. Slide asks “Problem?” and does not answer.</td></tr>
+      <tr><td>Lock manager</td><td>A waiter. Philosophers must ask before picking up any fork. Deadlock goes away, because the waiter never hands out a pair that will cycle. Scalability suffers: the waiter is a single queue.</td></tr>
+      <tr><td>Resource hierarchy</td><td>Number the forks. Always pick up the lower number first. Circular wait is impossible, so no deadlock. The cost is that the order is global and unnatural, and a philosopher can be forced to wait even when a safe fork is free.</td></tr>
       <tr><td>Chandy/Misra</td><td>Forks are dirty or clean. Start dirty. After eating, that philosopher’s forks are dirty. If you need a fork, ask. A dirty fork is cleaned and handed over. A clean fork is kept.</td></tr>
     </tbody>
   </table>
@@ -121,9 +119,9 @@
 
   <h2>Most likely questions, in the mock’s style</h2>
   <ol>
-    <li>A race condition is best described as… (outcome depends on order of concurrent instructions / concurrent updates to the same state).</li>
+    <li>A race condition is best described as the outcome depending on the order of concurrent instructions. It needs a concurrent update. Read-only access to immutable data does not race. Consequences include wrong results, corruption, missing data, and crashes.</li>
     <li>Locking can cause a deadlock when… (each process waits for a resource held by another in the group).</li>
-    <li>More parallelism is not always better because of… (communication overhead; serial work that grows with the number of cores). The mock’s words “data traffic” and “overloaded tasks” are not the slide’s words. The slide’s list is Amdahl, dependencies, communication overhead, heterogeneity.</li>
+    <li>More parallelism is not always better. Communication overhead, data sent to every core, and tasks waiting on each other can make extra cores slower. The limits named in the lecture are Amdahl’s law, dependencies, communication overhead, and heterogeneity. The mock answer is all of those, not “none of the above”.</li>
     <li>Pick SMP, NUMA, or shared-nothing from a one-line description (uniform shared memory vs local-faster vs message passing).</li>
     <li>Amdahl number: f = 0.4 and a 10× parallel part → about 1.56, and the ceiling if the parallel part is free → about 1.67. Strong vs weak vs eventual consistency is also defined in this week, and again in Week 9.</li>
   </ol>

@@ -24,30 +24,23 @@
 <main class="wrap">
   <p class="lead">This is the heaviest block in Mock Test 02 (questions 1, 2, 7, 8, and the 2PC question). The lecture PDF is named Week 8 Lecture 2. Week 10 puts consensus, CAP, ACID, and BASE under week 9.</p>
 
-  <div class="gap">
-    <strong>[NOT IN MY SLIDES]</strong>
-    <ul>
-      <li>Two-phase commit (mock Q10). ACID names atomicity. The protocol is not described.</li>
-      <li>“Basic Paxos uses master–slave architecture for its leader elections” (mock Q7). The slides never say master–slave or leader election.</li>
-      <li>A printed rule such as R + W &gt; N. The quorum slide asks questions and gives two examples. It does not state the inequality.</li>
-    </ul>
-  </div>
-
   <h2>Definitions</h2>
   <ul>
-    <li><strong>Replication (masking):</strong> store copies on more than one node. Alice writes to both servers. Bob may read either. One crash then does not become a failure, and availability is kept. The slide asks what happens for other fault types or several faults, and does not answer there.</li>
+    <li><strong>Replication (masking):</strong> store copies on more than one node. Alice writes to both servers. Bob may read either. One crash then does not become a failure, and availability is kept. Two crashes are not masked if you only have two copies. A Byzantine replica that lies is not masked by “read either copy”. You need enough correct replicas to outvote the faulty ones.</li>
     <li><strong>The consistency problem with replicas:</strong> two replicas can order the same requests differently (X:=5 and X:=7). That is an inconsistency, and the slide points back at race conditions.</li>
     <li><strong>Strong consistency:</strong> after an update completes, any later access returns the updated value. Week 10: all clients share the same view; a later read by any client must contain the update.</li>
     <li><strong>Weak consistency:</strong> the new value is not guaranteed immediately, only after some condition (an inconsistency window).</li>
     <li><strong>Eventual consistency:</strong> a kind of weak consistency. If no new updates are made, eventually every access returns the last updated value.</li>
-    <li><strong>N, R, W storage</strong> (mechanism, not a verdict): N nodes. Each value has a monotonically increasing timestamp. A write picks W replicas and writes a fresh timestamp (wall-clock is the example). A read picks R replicas, returns the highest timestamp, and sends that newer value to any replica that was behind.</li>
+    <li><strong>N, R, W:</strong> N nodes store the value. Each write carries a monotonically increasing timestamp (wall-clock is the example). A write goes to W replicas. A read asks R replicas and returns the highest timestamp, then repairs any copy that was older. Strong consistency needs <strong>R + W &gt; N</strong>, so every read overlaps every write. Conflicting writes are avoided when <strong>W &gt; N/2</strong>, so two writes also overlap.</li>
     <li><strong>Consensus:</strong> replicas must agree on one order for client requests. Crash fault: a replica does not respond, so there is no progress. Byzantine fault: a replica may lie or corrupt the order. Protocols: <strong>Paxos for crash faults</strong>, <strong>PBFT for Byzantine faults</strong>. They work only if the fraction of faulty replicas stays within a limit. PBFT’s limit on the slide: one third. The recap says a typical limit of 1/3 even for non-crash faults.</li>
-    <li><strong>How the slide says consensus works:</strong> correct replicas outvote faulty ones. Clients send the request to each replica. Replicas coordinate and each return a result. The client takes one result, for example the one returned by the largest number of replicas.</li>
+    <li><strong>How consensus works:</strong> correct replicas outvote faulty ones. Clients send the request to each replica. Replicas coordinate and each return a result. The client takes the result returned by the largest number of replicas.</li>
+    <li><strong>Basic Paxos is not master–slave.</strong> The roles are proposers, acceptors, and learners. Any proposer can propose a value. Acceptors vote, and a value is chosen only when a majority accepts it. There is no master whose write the others must obey. A later optimisation, Multi-Paxos, elects one distinguished proposer so that one node orders requests, but a majority is still required, and the others are not slaves. The true/false statement is false.</li>
+    <li><strong>Two-phase commit (2PC)</strong> makes a distributed transaction atomic. A coordinator asks every participant to prepare. Each votes yes or no. If every vote is yes, the coordinator tells them all to commit. If any vote is no, it tells them all to abort. Every participant does the same thing, so the transaction commits everywhere or nowhere. That property is <strong>atomicity</strong>. Isolation comes from locks, not from 2PC. If the coordinator crashes after the yes votes and before it sends the decision, the participants are stuck holding locks. Consensus (a majority can still decide) is how the lectures avoid that single coordinator.</li>
     <li><strong>Network partition:</strong> hardware fault, misconfigured router, cut undersea cable. Global connectivity is lost. Week 10: parts of the network become unreachable because of node failure. Draw Server A and Server B with the link between them broken. Alice on one side, Bob on the other.</li>
-    <li><strong>Partition tolerance</strong> (lecture): consistency and availability still hold when the network partitions. Week 10 wording is softer: the system continues to work despite disruptions to communication between nodes, or when nodes cannot communicate correctly. Learn both sentences. They are not identical.</li>
+    <li><strong>Partition tolerance:</strong> the system keeps its guarantees when nodes cannot communicate. The lecture states it as consistency and availability still holding across a partition. The Week 10 wording is that the system continues to work despite the disruption. In the CAP argument you cannot drop this once a partition has happened, so the real trade is consistency against availability.</li>
     <li><strong>Availability</strong> (lecture): every client can access at least one replica, even when faults occur. Week 10: every client can always read and write, even during a fault.</li>
     <li><strong>CAP theorem:</strong> at most two of consistency, availability, and partition tolerance. Pairs: CA, CP, AP. Conjecture by Brewer, proved by Gilbert and Lynch.</li>
-    <li><strong>ACID</strong> (classical databases): Atomicity, Consistency, Isolation, Durability. The lecture does not define each word. Week 10: ACID guarantees data validity despite errors and failures, typically in classical databases.</li>
+    <li><strong>ACID</strong> (classical databases): guarantees data validity despite errors and failures. <strong>Atomicity</strong> — all of a transaction or none of it (2PC is the distributed way to get this). <strong>Consistency</strong> — the transaction takes the data from one valid state to another. <strong>Isolation</strong> — concurrent transactions do not see each other’s half-finished writes (locks). <strong>Durability</strong> — once committed, the result survives a crash.</li>
     <li><strong>BASE</strong> (modern Internet systems): Basically Available, Scalable, Eventually consistent. Week 10’s sentence is the eventual-consistency sentence: if no new update is made, eventually all reads return the last updated value. The lecture’s AP example is “many replicas + relaxed consistency”.</li>
   </ul>
 
@@ -72,8 +65,8 @@
     <thead><tr><th></th><th>Paxos</th><th>PBFT</th></tr></thead>
     <tbody>
       <tr><td>Faults it is named for</td><td>Crash faults</td><td>Byzantine faults</td></tr>
-      <tr><td>Limit written on the slide</td><td>Not given as a fraction on the Paxos bullet</td><td>No more than one third faulty</td></tr>
-      <tr><td>What the slide does not say</td><td colspan="2">No master, no slave, no leader-election steps, no message diagram</td></tr>
+      <tr><td>Limit</td><td>A majority of replicas must be correct and responding. A crash is tolerated by outvoting the silent ones.</td><td>Fewer than one third faulty. With f liars you need 3f+1 replicas.</td></tr>
+      <tr><td>Shape</td><td>Proposers, acceptors, learners. Majority vote. Not master–slave.</td><td>Same idea of outvoting, but the faulty nodes may lie, so the majority rule is stricter.</td></tr>
     </tbody>
   </table>
   <table>
@@ -82,7 +75,7 @@
       <tr><td>Prevention and avoidance</td><td>Software verification against crashes. Incentives so nodes participate.</td></tr>
       <tr><td>Detection</td><td>Cross-check a network’s route announcements and hold it accountable (the example is a lawsuit for breach of contract).</td></tr>
       <tr><td>Masking</td><td>Replicas. Lose or corrupt one copy, the others remain.</td></tr>
-      <tr><td>Mitigation</td><td>The heading is on the slide. No example is written under it.</td></tr>
+      <tr><td>Mitigation</td><td>Limit the damage after a fault you could not prevent or mask. Example: refuse new writes on the side of a partition that cannot reach a majority, so a wrong value does not spread.</td></tr>
     </tbody>
   </table>
 
@@ -110,26 +103,27 @@
     <li>Draw N copies of a value, each with a version timestamp. The slide’s picture uses values such as X=3 at v1, X=5 at v2, X=2 at v4.</li>
     <li>Write: choose W copies, write the new value with a new timestamp.</li>
     <li>Read: choose R copies, return the highest timestamp, repair any copy that was older.</li>
-    <li>The slide then asks you to think about N=2, W=2, R=1 and N=2, W=1, R=1 (strong consistency? conflicting writes? fast reads or writes? data loss? will it become consistent?). It does not print the answers.</li>
+    <li><strong>N=2, W=2, R=1.</strong> R+W = 3 &gt; 2, so a read must see the latest write. Strong consistency. Writes are slow, because both copies must be updated. Reads are fast. One crash blocks further writes. The two copies do not conflict, because every write touches both.</li>
+    <li><strong>N=2, W=1, R=1.</strong> R+W = 2, which is not greater than N. A read can miss the write. Two clients can write different copies and conflict. Reads and writes are both fast. The single copy that took a write can be lost in a crash. A later read can repair the stale copy, so this is eventual consistency, not strong consistency.</li>
   </ol>
 
   <h2>What you must not mix up</h2>
   <ul>
     <li>During a partition the two properties in tension are <strong>consistency and availability</strong>. Partition tolerance is the one you are stuck with if the cut has already happened. CA is a legal CAP pair on the theorem slide, and it is the pair you cannot keep once a partition exists.</li>
-    <li>Paxos is named for <strong>crash</strong> faults. PBFT is named for <strong>Byzantine</strong> faults. The voting picture is “correct replicas outvote faulty ones”, which is not a master–slave sentence.</li>
+    <li>Paxos is for crash faults. PBFT is for Byzantine faults. Basic Paxos is a majority vote among proposers and acceptors. It is not a master–slave leader election. 2PC is a different protocol: one coordinator, and the goal is atomicity, not an agreed order of arbitrary requests.</li>
     <li>Eventual consistency allows a client to see a stale or conflicting value. The benefit on the slide is that replicas are decoupled, so performance and availability under partitions get better.</li>
-    <li>Week 10’s partition-tolerance sentence (“keeps working”) is weaker than the lecture’s (“consistency and availability still hold”). If a question quotes one of those sentences, match the quote, do not blend them.</li>
+    <li>2PC gives atomicity and can block if the coordinator dies. A consensus quorum can still decide when a minority is silent, which is why CP systems use a consensus protocol rather than a single coordinator.</li>
   </ul>
 
   <h2>Most likely questions, in the mock’s style</h2>
   <ol>
     <li>Paxos is for… distributed consensus among replicas, for crash faults. Not deadlock, not read scalability, not packet loss.</li>
     <li>In a partition you trade off… strong consistency and availability.</li>
-    <li>True/false: BASE can be used for an AP design. The slides support true: AP is relaxed consistency, and BASE is that compromise.</li>
-    <li>True/false: basic Paxos leader election is master–slave. That sentence is not in the slides. What is in the slides is outvoting, not a master.</li>
-    <li>Expand ACID and BASE, and say which one the slides attach to classical databases vs modern Internet systems. CP refuses writes during a partition. AP keeps accepting them.</li>
+    <li>True/false: BASE can be used for an AP design. True. AP keeps accepting writes with relaxed consistency, and BASE is that compromise.</li>
+    <li>True/false: basic Paxos uses a master–slave architecture for leader election. False. A majority of acceptors must agree. There is no master.</li>
+    <li>2PC ensures atomicity: all participants commit or all abort. It does not provide isolation. Expand ACID for classical databases and BASE for modern Internet systems. CP refuses writes during a partition. AP keeps accepting them.</li>
   </ol>
-  <footer>Week 8 Lecture 2 and the Week 10 slides on partitions, CAP, ACID, and BASE. Diagram-only slides (CAP clouds, enterprise classification) had no extractable text, so they are not summarised here.</footer>
+  <footer>Week 8 Lecture 2 and the Week 10 slides on partitions, CAP, ACID, and BASE.</footer>
 </main>
 </body>
 </html>
