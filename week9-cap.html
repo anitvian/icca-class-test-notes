@@ -126,80 +126,80 @@
   <h2>Practice questions</h2>
   <ol class="mcq">
     <li>
-      <p>The fundamental problem Paxos is designed to solve is</p>
+      <p>What problem does Paxos solve?</p>
       <ul>
-        <li>A. distributed consensus among multiple processes</li>
-        <li>B. linear scalability of database reads</li>
-        <li>C. preventing deadlocks in concurrent transactions</li>
-        <li>D. reducing packet loss</li>
+        <li>A. Getting several processes to agree</li>
+        <li>B. Making database reads faster in a straight line</li>
+        <li>C. Stopping deadlocks</li>
+        <li>D. Reducing packet loss</li>
       </ul>
-      <p class="answer"><strong>A.</strong> Paxos is for crash faults. PBFT is for Byzantine faults, and it tolerates fewer than one third faulty.</p>
+      <p class="answer"><strong>Answer: A.</strong></p>
     </li>
     <li>
-      <p>Basic Paxos uses a master–slave architecture for its leader election.</p>
+      <p>Basic Paxos uses a master–slave design for leader election.</p>
       <ul>
         <li>A. True</li>
         <li>B. False</li>
       </ul>
-      <p class="answer"><strong>False.</strong> Proposers, acceptors, and learners. A value is chosen when a majority accepts it. There is no master.</p>
+      <p class="answer"><strong>Answer: B. False.</strong></p>
     </li>
     <li>
-      <p>In a network partition, the system can keep working only by trading off</p>
+      <p>When the network is split, which two properties must be traded off so the system can keep working?</p>
       <ul>
-        <li>A. security and low latency</li>
-        <li>B. availability and eventual consistency</li>
-        <li>C. strong consistency and partition tolerance</li>
-        <li>D. strong consistency and availability</li>
+        <li>A. Security and low delay</li>
+        <li>B. Availability and eventual consistency</li>
+        <li>C. Strong consistency and partition tolerance</li>
+        <li>D. Strong consistency and availability</li>
       </ul>
-      <p class="answer"><strong>D.</strong> The cut has already happened, so partition tolerance stays. CA is a legal pair only while there is no partition.</p>
+      <p class="answer"><strong>Answer: D.</strong></p>
     </li>
     <li>
-      <p>BASE can be used to design an AP system.</p>
+      <p>BASE can be used to build an AP system.</p>
       <ul>
         <li>A. True</li>
         <li>B. False</li>
       </ul>
-      <p class="answer"><strong>True.</strong> AP keeps accepting writes with relaxed consistency. BASE is basically available, scalable, and eventually consistent. The lecture’s example is a shopping cart.</p>
+      <p class="answer"><strong>Answer: A. True.</strong></p>
     </li>
     <li>
-      <p>Two-phase commit is primarily for which property of a distributed transaction?</p>
+      <p>Two-phase commit is mainly for which property?</p>
       <ul>
-        <li>A. atomicity</li>
-        <li>B. isolation</li>
-        <li>C. a shorter round-trip time</li>
-        <li>D. partition of the data across servers</li>
+        <li>A. Atomicity</li>
+        <li>B. Isolation</li>
+        <li>C. A shorter round-trip time</li>
+        <li>D. Splitting data across servers</li>
       </ul>
-      <p class="answer"><strong>A.</strong> All participants commit, or all abort. Isolation comes from locks. If the coordinator dies after the yes votes and before the decision, participants block.</p>
+      <p class="answer"><strong>Answer: A.</strong></p>
     </li>
     <li>
-      <p>A CP system during a partition</p>
+      <p>During a network split, a CP system</p>
       <ul>
-        <li>A. keeps accepting writes, and clients may disagree</li>
-        <li>B. refuses new writes, so some functions become unavailable</li>
+        <li>A. keeps taking writes, so clients may see different data</li>
+        <li>B. stops taking new writes, so some functions are unavailable</li>
         <li>C. drops partition tolerance and stays both consistent and available</li>
         <li>D. uses one lock per variable</li>
       </ul>
-      <p class="answer"><strong>B.</strong> Many replicas plus a consensus protocol. A is the AP choice.</p>
+      <p class="answer"><strong>Answer: B.</strong></p>
     </li>
     <li>
-      <p>For N = 2, which setting gives strong consistency?</p>
+      <p>For N = 2, which choice gives strong consistency?</p>
       <ul>
         <li>A. W = 1, R = 1</li>
         <li>B. W = 2, R = 1</li>
         <li>C. W = 1, R = 0</li>
-        <li>D. neither, because N is even</li>
+        <li>D. Neither, because N is even</li>
       </ul>
-      <p class="answer"><strong>B.</strong> Strong consistency needs R + W &gt; N. Here 2 + 1 = 3 &gt; 2. W = 1, R = 1 can miss a write and is eventual. Conflicting writes are avoided when W &gt; N/2.</p>
+      <p class="answer"><strong>Answer: B.</strong></p>
     </li>
     <li>
-      <p>ACID is associated with classical databases. The four words are</p>
+      <p>ACID stands for</p>
       <ul>
         <li>A. Atomicity, Consistency, Isolation, Durability</li>
         <li>B. Availability, Consistency, Isolation, Durability</li>
         <li>C. Basically Available, Scalable, Eventually consistent</li>
         <li>D. Atomicity, Consensus, Isolation, Detection</li>
       </ul>
-      <p class="answer"><strong>A.</strong> C is BASE, used by modern Internet systems. CAP itself was conjectured by Brewer and proved by Gilbert and Lynch.</p>
+      <p class="answer"><strong>Answer: A.</strong></p>
     </li>
   </ol>
   <footer>Week 8 Lecture 2 and the Week 10 slides on partitions, CAP, ACID, and BASE.</footer>

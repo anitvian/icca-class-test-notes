@@ -172,74 +172,74 @@
   <h2>Practice questions</h2>
   <ol class="mcq">
     <li>
-      <p>A single web request with irregular branching is best placed on</p>
+      <p>One web request, with lots of branches, should run on</p>
       <ul>
         <li>A. a GPU, because it has more cores</li>
-        <li>B. a CPU, because the work is small, sequential, and latency-sensitive</li>
+        <li>B. a CPU, because the job is small, one-step-at-a-time, and needs a fast reply</li>
         <li>C. either, because a GPU is always faster and cheaper</li>
         <li>D. VRAM, with no processor</li>
       </ul>
-      <p class="answer"><strong>B.</strong> A GPU suits many similar independent calculations, such as neural-network training, matrix multiplication, image filtering, and a large N-body run. Neither processor wins for every workload.</p>
+      <p class="answer"><strong>Answer: B.</strong></p>
     </li>
     <li>
-      <p>A CPU averages 100 W for 60 s. A GPU averages 250 W for 10 s. The energies are</p>
+      <p>A CPU uses 100 W for 60 s. A GPU uses 250 W for 10 s. The energy used is</p>
       <ul>
         <li>A. CPU 6,000 J, GPU 2,500 J</li>
         <li>B. CPU 2,500 J, GPU 6,000 J</li>
         <li>C. CPU 100 J, GPU 250 J</li>
-        <li>D. equal, because the GPU is 2.5× more powerful and 6× faster</li>
+        <li>D. the same for both</li>
       </ul>
-      <p class="answer"><strong>A.</strong> Energy = average power × time. The GPU uses about 58% less energy: (6,000 − 2,500) / 6,000. Lower power does not by itself mean lower energy. 1 Wh = 3,600 J.</p>
+      <p class="answer"><strong>Answer: A.</strong></p>
     </li>
     <li>
-      <p>In the basic N-body code, doubling the number of particles multiplies the work by about</p>
+      <p>In the basic N-body program, if you double the number of particles, the work becomes about</p>
       <ul>
-        <li>A. 2</li>
-        <li>B. 4</li>
-        <li>C. 10</li>
-        <li>D. N</li>
+        <li>A. 2 times bigger</li>
+        <li>B. 4 times bigger</li>
+        <li>C. 10 times bigger</li>
+        <li>D. N times bigger</li>
       </ul>
-      <p class="answer"><strong>B.</strong> The work is about O(N²), and 2² = 4. About 1,000 particles is about 1 million interactions. About 10,000 is about 100 million. About 50,000 is about 2.5 billion.</p>
+      <p class="answer"><strong>Answer: B.</strong></p>
     </li>
     <li>
-      <p>GPU acceleration is a poor fit when</p>
+      <p>A GPU is a poor choice when</p>
       <ul>
-        <li>A. the work is a large set of similar independent calculations and the data stays in VRAM</li>
-        <li>B. the problem is small, heavily branched, or spends its time copying between CPU and GPU</li>
-        <li>C. threads follow similar paths</li>
-        <li>D. the GPU stays busy</li>
+        <li>A. there are many similar jobs that can run at the same time, and the data stays in VRAM</li>
+        <li>B. the job is small, has many branches, or spends its time copying data between CPU and GPU</li>
+        <li>C. the threads follow similar paths</li>
+        <li>D. the GPU is kept busy</li>
       </ul>
-      <p class="answer"><strong>B.</strong> A is when it works well. Transfer, low utilisation, irregular memory access, and a sequential algorithm can wipe out the gain.</p>
+      <p class="answer"><strong>Answer: B.</strong></p>
     </li>
     <li>
-      <p>The host/device order is</p>
+      <p>The right order for using a GPU is</p>
       <ul>
-        <li>A. launch the kernel, then copy the input to VRAM, then copy the results back</li>
-        <li>B. prepare on the CPU, copy RAM to VRAM, launch the kernel, threads run, synchronise, copy results back</li>
-        <li>C. copy results back, then launch the kernel</li>
+        <li>A. start the kernel, then copy the input to VRAM, then copy the results back</li>
+        <li>B. prepare on the CPU, copy RAM to VRAM, start the kernel, threads run, wait, copy results back</li>
+        <li>C. copy the results back, then start the kernel</li>
         <li>D. the GPU prepares the input and the CPU runs the threads</li>
       </ul>
-      <p class="answer"><strong>B.</strong> Inside the device: streaming multiprocessors, CUDA cores, and many lightweight threads. Tensor cores speed suitable matrix operations. The slide’s example chip has 188 SMs × 128 = 24,064 CUDA cores.</p>
+      <p class="answer"><strong>Answer: B.</strong></p>
     </li>
     <li>
-      <p>VRAM capacity and bandwidth measure</p>
+      <p>VRAM capacity and bandwidth tell you</p>
       <ul>
-        <li>A. how much data fits, in GB, and how fast it reaches the cores, in GB/s</li>
+        <li>A. how much data fits (GB), and how fast it reaches the cores (GB/s)</li>
         <li>B. power in watts, and energy in joules</li>
-        <li>C. hourly price, and runtime in hours</li>
-        <li>D. the number of sequential branches</li>
+        <li>C. price per hour, and runtime in hours</li>
+        <li>D. how many branches the program has</li>
       </ul>
-      <p class="answer"><strong>A.</strong> Cost per run is hourly price × runtime in hours. At £0.50 for 60 s versus £2.00 for 10 s, the costs are about £0.0083 and £0.0056.</p>
+      <p class="answer"><strong>Answer: A.</strong></p>
     </li>
     <li>
-      <p>Most production systems use a hybrid because</p>
+      <p>Most real systems use both a CPU and a GPU because</p>
       <ul>
-        <li>A. the GPU replaces the CPU for operating systems and web requests</li>
-        <li>B. the CPU handles input, output, control, and orchestration, and the GPU handles the heavy parallel section</li>
-        <li>C. VRAM is shared with equal latency by every CPU core</li>
-        <li>D. energy is independent of runtime</li>
+        <li>A. the GPU replaces the CPU for the operating system and web requests</li>
+        <li>B. the CPU does input, output, and control, and the GPU does the heavy parallel work</li>
+        <li>C. every CPU core can use VRAM at the same speed</li>
+        <li>D. energy does not depend on how long the job runs</li>
       </ul>
-      <p class="answer"><strong>B.</strong></p>
+      <p class="answer"><strong>Answer: B.</strong></p>
     </li>
   </ol>
   <footer>Week 9 Lecture 1. GPUs are used for graphics, AI, and scientific simulation, including large N-body problems.</footer>
