@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 5 — Agentic orchestration</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <p class="kicker">File: Week 6 Lab.pdf · Lab Exercise 5</p>
+    <h1>Agentic orchestration</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="week7.html">Week 7</a>
+      <a href="week8.html">Week 8</a>
+      <a href="week9-cap.html">Week 9 CAP</a>
+      <a href="week9-gpu.html">Week 9 GPU</a>
+      <a href="lab5.html" aria-current="page">Lab 5</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="callout">
+    Mock Test 02 does not use this lab. The Week 10 topic list does not name it. Revise it after Weeks 7–9. The only lab PDF in the folder is this one. Labs 1–4 are not here. Lab 4 is named only as the Kubernetes prerequisite.
+  </div>
+
+  <h2>What the lab is for</h2>
+  <ul>
+    <li>Prerequisite: Ubuntu 22.04 Azure VM, Lab 4 done, MicroK8s running, internet, Python 3.10 or later, admin rights to install Ollama.</li>
+    <li>Learning outcomes: explain Observe → Decide → Act → Verify. Use a bounded rule-based agent to scale a Kubernetes Deployment. Explain what an LLM adviser can and cannot do. Run monitoring, decision, safety, and execution roles. Separate Kubernetes orchestration from agent orchestration.</li>
+    <li><strong>Kubernetes</strong> orchestrates containers: deployment, scaling, recovery. <strong>The Python agents</strong> decide whether to request a scaling action. In Part C the agents are threads of one Python process. They are not separate VMs or Pods.</li>
+  </ul>
+
+  <h2>Three designs</h2>
+  <table>
+    <thead><tr><th>File</th><th>Design</th><th>Strength</th><th>Limitation</th></tr></thead>
+    <tbody>
+      <tr><td><code>agent_basic.py</code></td><td>One reflex agent. Current observation, fixed rules. Does not learn.</td><td>Predictable and auditable</td><td>Only predefined rules</td></tr>
+      <tr><td><code>agent_llm.py</code></td><td>Ollama recommends. A deterministic safety gate makes the final decision. The LLM does not control Kubernetes directly.</td><td>Can read a natural-language policy</td><td>Output can vary. Needs the safety gate. An ambiguous policy falls back to the reflex action.</td></tr>
+      <tr><td><code>agent_multi.py</code></td><td>Monitoring, Decision, Safety, Execution, plus an Orchestrator</td><td>Clear separation of responsibilities</td><td>More components to coordinate and test</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Rule table (Part A)</h2>
+  <table>
+    <thead><tr><th>Observation</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>CPU &gt; 95%</td><td>ALERT. Do not scale automatically</td></tr>
+      <tr><td>CPU &gt; 70% and replicas &lt; 4</td><td>SCALE_UP by one</td></tr>
+      <tr><td>CPU &lt; 25% and replicas &gt; 1</td><td>SCALE_DOWN by one</td></tr>
+      <tr><td>Otherwise</td><td>DO_NOTHING</td></tr>
+    </tbody>
+  </table>
+  <p>Bounds: do not go above 4 replicas, do not go below 1. Start the exercise from 2 replicas.</p>
+  <table>
+    <thead><tr><th>CPU input</th><th>Decision</th><th>Effect if you start at 2</th></tr></thead>
+    <tbody>
+      <tr><td>20</td><td>SCALE_DOWN</td><td>2 → 1</td></tr>
+      <tr><td>50</td><td>DO_NOTHING</td><td>No change</td></tr>
+      <tr><td>76</td><td>SCALE_UP</td><td>Add one, and never past 4. From 2, Part C expects verified replicas = 3</td></tr>
+      <tr><td>98</td><td>ALERT</td><td>No automatic scaling</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Part C roles</h2>
+  <table>
+    <thead><tr><th>Agent</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td>MonitoringAgent</td><td>Reads CPU and the current replica count</td></tr>
+      <tr><td>DecisionAgent</td><td>Picks an action from the policy rules</td></tr>
+      <tr><td>SafetyAgent</td><td>Rejects unknown or out-of-range actions</td></tr>
+      <tr><td>ExecutionAgent</td><td>Sends an approved command to Kubernetes</td></tr>
+      <tr><td>Orchestrator</td><td>Runs the workflow and verifies the result</td></tr>
+    </tbody>
+  </table>
+  <p>Part A wording of the loop: Observe → Decide → Act → Verify. Part C wording: Observe → Decide → Validate → Act → Verify. The summary uses the Part C wording.</p>
+
+  <h2>Commands and what they are for</h2>
+  <table>
+    <thead><tr><th>Command</th><th>Why it is there</th><th>Expected</th></tr></thead>
+    <tbody>
+      <tr><td><code>python3 --version</code></td><td>Python present</td><td>3.10 or later</td></tr>
+      <tr><td><code>sudo microk8s status --wait-ready</code></td><td>Wait until MicroK8s is up</td><td>“microk8s is running”</td></tr>
+      <tr><td><code>sudo microk8s kubectl get deployment static-site</code></td><td>Lab 4 Deployment still exists</td><td>A row named static-site</td></tr>
+      <tr><td><code>sudo microk8s kubectl create deployment static-site --image=public.ecr.aws/nginx/nginx:latest</code></td><td>Only if that Deployment is missing</td><td>deployment.apps/static-site created</td></tr>
+      <tr><td><code>sudo microk8s kubectl scale deployment static-site --replicas=2</code> then <code>sudo microk8s kubectl rollout status deployment/static-site --timeout=120s</code></td><td>Known starting point so both scale-up and scale-down can be seen</td><td>scaled, then a successful rollout</td></tr>
+      <tr><td><code>curl -fL</code> of <code>agent_basic.py</code>, <code>agent_llm.py</code>, <code>agent_multi.py</code> from <code>ali-zahir/coX219-lab5</code></td><td>Download the real files. <code>-f</code> fails on HTTP errors. <code>-L</code> follows redirects</td><td>Three files, no error</td></tr>
+      <tr><td><code>ls -lh agent_*.py</code> and <code>python3 -m py_compile agent_basic.py agent_llm.py agent_multi.py</code></td><td>Files exist and the syntax is valid</td><td>Three names. Compile prints nothing if they are valid</td></tr>
+      <tr><td><code>sudo python3 agent_basic.py</code></td><td>Part A. <code>sudo</code> because the program calls MicroK8s</td><td>Asks for CPU, shows replicas, decision, action, final replicas</td></tr>
+      <tr><td><code>curl -fsSL https://ollama.com/install.sh | sh</code></td><td>Install local Ollama</td><td>Install finishes and prints service information</td></tr>
+      <tr><td><code>ollama pull llama3.2:1b</code></td><td>Small model for the lab VM</td><td>Download reaches 100%</td></tr>
+      <tr><td><code>curl -s http://localhost:11434/api/tags</code></td><td>Ollama API is up and the model is there</td><td>JSON containing llama3.2:1b</td></tr>
+      <tr><td><code>sudo python3 agent_llm.py</code></td><td>Reflex decision, LLM recommendation, safety gate. Enter accepts the default policy</td><td>Both decisions, a short justification, the approved action, final replicas</td></tr>
+      <tr><td><code>sudo python3 agent_multi.py</code></td><td>Part C trace</td><td>Monitoring, Decision, Safety, Orchestrator, then the verified replica count</td></tr>
+      <tr><td><code>sudo microk8s kubectl get pods</code> and <code>get pods -o wide</code></td><td>Pods behind the Deployment. They can take a moment to become Ready</td><td>Desired replica count matches the agent</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Mistakes the handout names</h2>
+  <table>
+    <thead><tr><th>What goes wrong</th><th>What the lab says to do</th></tr></thead>
+    <tbody>
+      <tr><td>Copy Python out of the Word or PDF handout</td><td>Tabs and spaces break. Download the <code>.py</code> files. <code>TabError</code> or <code>IndentationError</code> means download again.</td></tr>
+      <tr><td><code>curl</code> 404</td><td>Check internet, repository, branch, and the exact filename. Do not continue with a missing file.</td></tr>
+      <tr><td><code>microk8s: command not found</code></td><td>It should have been installed in Lab 4. Check <code>snap list microk8s</code>.</td></tr>
+      <tr><td>Deployment not found</td><td>Create <code>static-site</code> with the Section 1 command.</td></tr>
+      <tr><td>Ollama connection refused</td><td>In another terminal, <code>ollama serve</code>.</td></tr>
+      <tr><td>Model not found</td><td><code>ollama pull llama3.2:1b</code></td></tr>
+      <tr><td>Pods not Ready</td><td><code>sudo microk8s kubectl describe pods</code> and read image-pull or scheduling messages.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>If a lab question appears</h2>
+  <ol>
+    <li>CPU 98 is an alert, not a scale-up. CPU 76 scales by one only while replicas are below 4. CPU 20 scales down only while replicas are above 1. CPU 50 does nothing.</li>
+    <li>The LLM recommends. The safety gate decides. Disagreement uses the reflex rule.</li>
+    <li>Kubernetes runs the containers. The agent decides whether to ask for a scale.</li>
+  </ol>
+  <footer>Week 6 Lab.pdf only. No formula in this lab.</footer>
+</main>
+</body>
+</html>

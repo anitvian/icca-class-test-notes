@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 7 — Concurrency and scalability</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <p class="kicker">Test week 7 · Lecture 5 · Week 7 Lecture 1 and Lecture 2</p>
+    <h1>Concurrency and scalability</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="week7.html" aria-current="page">Week 7</a>
+      <a href="week8.html">Week 8</a>
+      <a href="week9-cap.html">Week 9 CAP</a>
+      <a href="week9-gpu.html">Week 9 GPU</a>
+      <a href="lab5.html">Lab 5</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p class="lead">Week 10 topic list: parallel programming, parallelisation and scalability, Amdahl’s law, threads and processes, consistency and synchronisation, mutual exclusion and locking.</p>
+
+  <h2>Definitions</h2>
+  <ul>
+    <li><strong>Scalability</strong> (lecture and Week 10): a system is scalable if it can easily adapt to increased or reduced demand. Also: operate at large scale, and grow efficiently (about 4× nodes → about 4× capacity, not 2×). Usually limited by a bottleneck. Example: storage from 10&nbsp;TB toward many PB by adding nodes.</li>
+    <li><strong>Multi-core / CMP:</strong> several cores on one die, on one processor socket. Cores run in parallel. Inside one core, threads are time-sliced, as on a uniprocessor.</li>
+    <li><strong>SMP:</strong> cores share one memory. Any core can access any byte at the same speed.</li>
+    <li><strong>Speedup</strong> with n cores: completion time with one core, divided by completion time with n cores. More processors help only up to a point.</li>
+    <li><strong>Coarse-grain vs fine-grain:</strong> how big a task each core gets. Frequent coordination means cores spend most of their time communicating. Coarse-grain is usually more efficient (sort a million numbers per core, not three).</li>
+    <li><strong>Race condition</strong> (Lecture 2): the result depends on the exact timing of two threads, that is the order of instructions. Reason: concurrent updates to the same state. Week 10 wording: a fault that occurs when the outcome depends on the order of instructions in concurrent processes.</li>
+    <li><strong>Critical section:</strong> the code where other cores touching the same resources will cause problems.</li>
+    <li><strong>Mutual exclusion:</strong> only one core (or machine) executes the critical section at a time.</li>
+    <li><strong>Lock:</strong> <code>LOCK(X)</code> locks X and continues if it is free, otherwise waits. <code>UNLOCK(X)</code> unlocks it if it is locked.</li>
+    <li><strong>Deadlock</strong> (bank example): each side holds one lock and waits for the lock the other holds. Neither can make progress. Dining philosophers: each picks up the left fork, then waits for the right fork, which the neighbour already holds.</li>
+    <li><strong>Sequential consistency:</strong> the result is the same as if all cores’ operations ran in some sequential order, and each processor’s operations appear in that order in program order.</li>
+    <li><strong>Strong consistency:</strong> after an update completes, every later access returns the updated value.</li>
+    <li><strong>Weak consistency:</strong> after an update completes, accesses do not necessarily return the new value until some condition is met. Example: the update must reach all replicas.</li>
+    <li><strong>Eventual consistency:</strong> a form of weak consistency. If no more updates are made, eventually all reads return the latest value. Variants named on the slide, not defined: causal consistency, read-your-writes, monotonic writes.</li>
+  </ul>
+  <div class="gap"><strong>[NOT IN MY SLIDES]</strong> The race-condition slide asks whether a race can happen if every thread only reads immutable shared data. It does not print the answer. The mock’s list of consequences (corruption, crash, missing data, wrong result) is also not written out. The bank example shows wrong balances.</div>
+
+  <h2>Comparisons</h2>
+  <table>
+    <thead><tr><th></th><th>SMP</th><th>NUMA</th><th>Shared-nothing</th></tr></thead>
+    <tbody>
+      <tr><td>Memory</td><td>One shared memory. Any CPU, any byte, same latency.</td><td>Memory is local to a processor. Any CPU can still access any byte. Local is faster (slide says 2–3×). Nehalem example: remote 105&nbsp;ns vs local 65&nbsp;ns.</td><td>Each CPU only sees local memory. Remote data needs a message.</td></tr>
+      <tr><td>Pros</td><td>Simple. Easy load balancing.</td><td>Better scalability.</td><td>Much better scalability.</td></tr>
+      <tr><td>Cons</td><td>Limited scalability (about 10 processors). Expensive.</td><td>Programming is a bit harder. Scalability still limited.</td><td>Nontrivial programming model.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th></th><th>One lock around the whole critical section</th><th>One lock per variable (Alice’s balance, Bob’s balance)</th></tr></thead>
+    <tbody>
+      <tr><td>What the slide says</td><td>Option 1. The slide asks for pros and cons and does not list them.</td><td>Option 2. Same: pros and cons are asked, not listed. This is the option that deadlocks in the worked trace, because the two threads take the two locks in opposite orders.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Limit on speedup</th><th>What the recap names</th></tr></thead>
+    <tbody>
+      <tr><td>Not every algorithm parallelises equally</td><td>Bubblesort is hard to split. Mergesort can split, sort pieces in parallel, then merge.</td></tr>
+      <tr><td>Amdahl’s law</td><td>The serial fraction caps the gain.</td></tr>
+      <tr><td>Dependencies</td><td>Longest path from start to finish sets the minimum completion time. “Embarrassingly parallel” has independent tasks.</td></tr>
+      <tr><td>Communication overhead</td><td>Messages and waiting. Past a sweet spot, more cores can make the run slower, because serial work can grow with the number of cores (a message to each core).</td></tr>
+      <tr><td>Heterogeneity</td><td>Tasks differ in size, difficulty, urgency. Cores differ in speed or resources. That is a scheduling problem.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Deadlock response (dining philosophers)</th><th>Rule on the slide</th></tr></thead>
+    <tbody>
+      <tr><td>Lock manager</td><td>A waiter. Philosophers must ask before picking up any fork. Slide asks what this does to scalability, and does not answer.</td></tr>
+      <tr><td>Resource hierarchy</td><td>Number the forks. Always pick up the lower number first. Slide asks “Problem?” and does not answer.</td></tr>
+      <tr><td>Chandy/Misra</td><td>Forks are dirty or clean. Start dirty. After eating, that philosopher’s forks are dirty. If you need a fork, ask. A dirty fork is cleaned and handed over. A clean fork is kept.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Diagrams to redraw</h2>
+  <h3>Scale increases complexity</h3>
+  <ol class="steps">
+    <li>Single-core machine.</li>
+    <li>Multicore server: true concurrency.</li>
+    <li>Cluster: network and message passing.</li>
+    <li>Large-scale distributed system: more failure modes (faulty nodes).</li>
+    <li>Wide-area network: even more failure modes, plus incentives and laws.</li>
+  </ol>
+  <h3>Why multi-core exists</h3>
+  <ul>
+    <li>Single-core clocks are hard to push higher: heat, speed of light, hard design and verification, large teams, server farms needing expensive air-conditioning.</li>
+    <li>Many new applications are multithreaded.</li>
+    <li>The OS treats each core as a processor and schedules threads or processes onto cores. Windows, Linux, and Mac OS X are named as supporting this.</li>
+  </ul>
+  <h3>Sequential consistency picture</h3>
+  <ol class="steps">
+    <li>Two cores run interleaved operations (example labels T1…T6 split across the cores).</li>
+    <li>Draw a single hypothetical order that keeps each core’s own program order.</li>
+    <li>Same start state and that order must give the same result as the real interleaving.</li>
+  </ol>
+  <h3>Bank transfer race, then deadlock</h3>
+  <ol class="steps">
+    <li>Alice sends £100 to Bob. Bob sends £500 to Alice. Start: Alice £100, Bob £500.</li>
+    <li>Without locks, each thread reads both balances, then writes. The slide’s trace ends on inconsistent balances (the picture shows several intermediate figures, including a path down to Alice £100 / Bob £300). The point on the slide is: the result depends on order.</li>
+    <li>With one lock per account, taken in opposite orders, each thread locks one person and blocks on the other. Label that deadlock.</li>
+    <li>The “locking helps” slide is the same two threads when they do not block forever: balances move, then both unlock.</li>
+  </ol>
+
+  <h2>Formula</h2>
+  <div class="card">
+    <p>Let <em>f</em> be the fraction that can be parallelised, and <em>S</em><sub>part</sub> the speedup of that part.</p>
+    <p><em>S</em><sub>overall</sub> = 1 / ( (1 − f) + f / <em>S</em><sub>part</sub> )</p>
+    <p><strong>Worked example on the slide.</strong> Parallel part is 10× faster, but only 40% of the program can use it. f = 0.4, S<sub>part</sub> = 10.</p>
+    <ul>
+      <li>S<sub>overall</sub> = 1 / (0.6 + 0.4/10) = 1 / 0.64 = 1.56</li>
+      <li>Same story in time: 100&nbsp;s program. 40&nbsp;s becomes 4&nbsp;s. 60&nbsp;s stays 60&nbsp;s. Total 64&nbsp;s. Speedup 100/64 = 1.56.</li>
+      <li>If that 40% became infinitely fast, 60&nbsp;s would remain. S<sub>max</sub> = 1 / (1 − 0.4) = 1 / 0.6 ≈ 1.67.</li>
+    </ul>
+    <p>Key sentence from the slide: overall performance is limited by the part you cannot accelerate.</p>
+  </div>
+
+  <h2>Most likely questions, in the mock’s style</h2>
+  <ol>
+    <li>A race condition is best described as… (outcome depends on order of concurrent instructions / concurrent updates to the same state).</li>
+    <li>Locking can cause a deadlock when… (each process waits for a resource held by another in the group).</li>
+    <li>More parallelism is not always better because of… (communication overhead; serial work that grows with the number of cores). The mock’s words “data traffic” and “overloaded tasks” are not the slide’s words. The slide’s list is Amdahl, dependencies, communication overhead, heterogeneity.</li>
+    <li>Pick SMP, NUMA, or shared-nothing from a one-line description (uniform shared memory vs local-faster vs message passing).</li>
+    <li>Amdahl number: f = 0.4 and a 10× parallel part → about 1.56, and the ceiling if the parallel part is free → about 1.67. Strong vs weak vs eventual consistency is also defined in this week, and again in Week 9.</li>
+  </ol>
+  <footer>Week 7 Lecture 1, Week 7 Lecture 2, Week 10 class-test definitions of scalability and race condition.</footer>
+</main>
+</body>
+</html>

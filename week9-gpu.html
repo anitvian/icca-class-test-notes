@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 9 — CPU vs GPU</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <p class="kicker">Test week 9 · Week 9 Lecture 1 · Ali Bukhari</p>
+    <h1>CPU vs GPU: performance and energy</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="week7.html">Week 7</a>
+      <a href="week8.html">Week 8</a>
+      <a href="week9-cap.html">Week 9 CAP</a>
+      <a href="week9-gpu.html" aria-current="page">Week 9 GPU</a>
+      <a href="lab5.html">Lab 5</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p class="lead">On the Week 10 topic list with CAP. Zero questions in Mock Test 02. Still in scope for the 36-question paper: concepts, CPU vs GPU, trade-offs, energy and power.</p>
+
+  <h2>Definitions</h2>
+  <ul>
+    <li><strong>CPU:</strong> general-purpose. Fewer cores, each powerful and complex. Strong at control, branching, and varied instructions. Suits operating systems, databases, web requests, and sequential work. Designed to finish complex individual tasks quickly. The picture: cores, control logic, a large cache.</li>
+    <li><strong>GPU:</strong> many smaller processing units, thousands of lightweight threads, high-throughput parallel work. Suits graphics, AI, and scientific simulation. Designed to do many similar calculations at once. Has dedicated memory (VRAM).</li>
+    <li><strong>Latency vs throughput:</strong> the slide’s analogy is a motorcycle (CPU: one urgent task, fast response, mostly serial) versus a bus (GPU: many similar tasks, a large amount of work together).</li>
+    <li><strong>Parallel processing:</strong> split a large problem into smaller tasks that run at the same time. Serial: four tasks take four time steps. Parallel and independent: one time step. GPU acceleration fits when many similar calculations can run concurrently. Tasks should be independent, or substantially independent.</li>
+    <li><strong>Streaming multiprocessor (SM):</strong> the GPU contains multiple SMs. Each SM contains CUDA cores. Tensor cores accelerate suitable matrix operations. Thousands of threads hide memory-access delays.</li>
+    <li><strong>Slide’s hardware example, not a general law:</strong> NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 92.2 billion transistors, 188 SMs, 188 × 128 = 24,064 CUDA cores.</li>
+    <li><strong>VRAM:</strong> video RAM. Capacity is how much fits, in GB. Bandwidth is how fast data reaches the processors, in GB/s. High Bandwidth Memory (HBM) is named. CPU-to-GPU transfer adds time and energy.</li>
+    <li><strong>Power:</strong> rate of energy use, in watts. <strong>Energy:</strong> total consumed, in joules or watt-hours. Energy = average power × execution time. 1&nbsp;Wh = 3,600&nbsp;J. Lower power does not automatically mean lower total energy.</li>
+    <li><strong>Cloud cost per run</strong> = hourly price × runtime in hours.</li>
+  </ul>
+
+  <h2>Comparisons</h2>
+  <table>
+    <thead><tr><th></th><th>CPU</th><th>GPU</th></tr></thead>
+    <tbody>
+      <tr><td>Design</td><td>Fast response for one task</td><td>High throughput for many tasks</td></tr>
+      <tr><td>Processing units</td><td>Fewer, powerful cores</td><td>Many smaller execution units</td></tr>
+      <tr><td>Execution</td><td>Sequential and varied</td><td>Repeated parallel work</td></tr>
+      <tr><td>Memory</td><td>Large cache, low-latency access</td><td>High memory bandwidth. VRAM may be limited</td></tr>
+      <tr><td>Best workload</td><td>Complex, irregular</td><td>Large and highly parallel</td></tr>
+      <tr><td>Limits on the slide</td><td>Fewer parallel units. Lower throughput on massively parallel work. Lower memory bandwidth than many GPUs</td><td>Threads are less powerful. Weak on small or sequential work. Transfer overhead. VRAM capacity</td></tr>
+    </tbody>
+  </table>
+  <p>The slide’s sentence: neither processor is better in general. The workload decides. A GPU is not automatically faster, cheaper, or more energy efficient.</p>
+  <table>
+    <thead><tr><th>GPU acceleration works when</th><th>It may not help when</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>
+          <ul>
+            <li>Many similar operations</li>
+            <li>Calculations can run independently</li>
+            <li>The problem is large enough to keep the GPU busy</li>
+            <li>Threads follow similar paths</li>
+            <li>Data can stay in GPU memory and be reused</li>
+          </ul>
+          Fits named: matrix multiplication, image filtering, neural-network training
+        </td>
+        <td>
+          <ul>
+            <li>Small workloads</li>
+            <li>Mostly sequential algorithms</li>
+            <li>Extensive branching</li>
+            <li>Irregular memory access</li>
+            <li>Frequent CPU-to-GPU transfers</li>
+            <li>Low GPU utilisation</li>
+          </ul>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Choose CPU</th><th>Choose GPU</th><th>Choose hybrid</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Sequential or irregular. Low response latency matters. Small workload. Extensive branching. GPU overhead cannot be recovered.</td>
+        <td>Highly parallel. Large. Computation-heavy. Data can stay in VRAM. The shorter runtime pays for the higher power.</td>
+        <td>CPU does input/output, control, and orchestration. GPU does the heavy parallel sections. The slide says most production systems use both.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>The “CPU, GPU, or hybrid?” slide asks, and does not circle an answer: a web request, and neural-network training. From the other slides, a web request is in the CPU’s list (sequential, latency). Neural-network training is in the GPU’s “works well” list.</p>
+
+  <h2>Diagrams to redraw</h2>
+  <h3>Host and device, six steps</h3>
+  <ol class="steps">
+    <li>CPU (host) prepares the input.</li>
+    <li>Copy system RAM → GPU VRAM.</li>
+    <li>CPU launches a GPU kernel.</li>
+    <li>GPU threads process different data elements. Inside the device: SMs, CUDA cores, threads.</li>
+    <li>The program synchronises with the GPU.</li>
+    <li>Copy the results back to CPU memory.</li>
+  </ol>
+  <h3>Serial vs parallel</h3>
+  <ol class="steps">
+    <li>Serial row: Task 1, then 2, then 3, then 4. Four time steps.</li>
+    <li>Parallel column: the same four tasks in one time step, only if they can run together.</li>
+  </ol>
+  <h3>Energy as area</h3>
+  <ol class="steps">
+    <li>Horizontal axis: time. Vertical axis: power.</li>
+    <li>Energy is the area of the rectangle.</li>
+    <li>A taller, much narrower rectangle can have less area. That is the GPU in the worked example.</li>
+  </ol>
+
+  <h2>Formulas and worked examples</h2>
+  <div class="card">
+    <p><strong>Energy (J) = average power (W) × execution time (s).</strong> 1&nbsp;Wh = 3,600&nbsp;J.</p>
+    <table>
+      <thead><tr><th></th><th>CPU</th><th>GPU</th></tr></thead>
+      <tbody>
+        <tr><td>Average power</td><td>100&nbsp;W</td><td>250&nbsp;W</td></tr>
+        <tr><td>Time</td><td>60&nbsp;s</td><td>10&nbsp;s</td></tr>
+        <tr><td>Energy</td><td>6,000&nbsp;J</td><td>2,500&nbsp;J</td></tr>
+        <tr><td>Relative speed</td><td>1×</td><td>6×</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>100 × 60 = 6,000. 250 × 10 = 2,500.</li>
+      <li>Energy saving = (6,000 − 2,500) / 6,000 × 100 ≈ 58%.</li>
+      <li>The GPU draws 2.5× the power and finishes in 1/6 of the time, so total energy is lower on this parallel job.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <p><strong>N-body</strong> (planets, stars, particles). Every object interacts with every other. A basic implementation is about O(N²). Double the particles and the work is about 4×, because 2² = 4.</p>
+    <table>
+      <thead><tr><th>Particles N</th><th>Pairwise interactions, approximate</th></tr></thead>
+      <tbody>
+        <tr><td>1,000</td><td>about 1 million</td></tr>
+        <tr><td>10,000</td><td>about 100 million</td></tr>
+        <tr><td>50,000</td><td>about 2.5 billion</td></tr>
+      </tbody>
+    </table>
+    <p>CPU: fewer strong cores, each takes a group of particles, fine for control and smaller runs, runtime grows badly as N grows. GPU: thousands of light threads, one particle-group per thread, suited to repeated arithmetic and large N.</p>
+  </div>
+  <div class="card">
+    <p><strong>Cost.</strong> Hourly price × hours.</p>
+    <table>
+      <thead><tr><th></th><th>CPU instance</th><th>GPU instance</th></tr></thead>
+      <tbody>
+        <tr><td>Hourly price</td><td>£0.50</td><td>£2.00</td></tr>
+        <tr><td>Runtime</td><td>60&nbsp;s = 1/60&nbsp;h</td><td>10&nbsp;s = 1/360&nbsp;h</td></tr>
+        <tr><td>Cost per run</td><td>about £0.0083</td><td>about £0.0056</td></tr>
+      </tbody>
+    </table>
+    <p>The bar chart is in pence: about 0.83p vs 0.56p. Check: 0.50/60 = 0.00833…, and 2/360 = 0.00555…</p>
+  </div>
+  <div class="card">
+    <p><strong>One example power split</strong> (the slide calls it an example scenario, so treat the bands as that scenario):</p>
+    <ul>
+      <li>CPU/GPU 30–40%. Memory 5–7%. Storage 5–10%.</li>
+      <li>Motherboard and chipset 10–20%. Cooling 5–10%. Peripherals 5–10%.</li>
+    </ul>
+  </div>
+
+  <h2>Most likely questions, in the mock’s style</h2>
+  <ol>
+    <li>A CPU is for… low-latency, complex, branching, sequential work (a web request). A GPU is for… many similar independent calculations (training, matrix multiply, large N-body).</li>
+    <li>Why a faster-drawing GPU can use less energy: energy is power × time, and the slide’s 250&nbsp;W for 10&nbsp;s beats 100&nbsp;W for 60&nbsp;s (2,500&nbsp;J vs 6,000&nbsp;J, about 58% less).</li>
+    <li>Doubling N in the basic N-body code multiplies work by about four.</li>
+    <li>Name one reason a GPU can be slower or cost more: transfer overhead, small problem, branching, irregular memory, low utilisation, or a short run that does not pay back the hourly price.</li>
+    <li>Put the six host/device steps in order, especially “copy to VRAM” before the kernel, and “copy results back” after synchronisation.</li>
+  </ol>
+  <footer>Week 9 Lecture 1 only. Slides titled “Where GPUs are used” had no extractable text.</footer>
+</main>
+</body>
+</html>
