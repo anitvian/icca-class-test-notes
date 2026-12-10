@@ -26,22 +26,42 @@
 
   <h2>Definitions</h2>
   <ul>
-    <li><strong>Scalability</strong> (lecture and Week 10): a system is scalable if it can easily adapt to increased or reduced demand. Also: operate at large scale, and grow efficiently (about 4× nodes → about 4× capacity, not 2×). Usually limited by a bottleneck. Example: storage from 10&nbsp;TB toward many PB by adding nodes.</li>
-    <li><strong>Multi-core / CMP:</strong> several cores on one die, on one processor socket. Cores run in parallel. Inside one core, threads are time-sliced, as on a uniprocessor.</li>
-    <li><strong>SMP:</strong> cores share one memory. Any core can access any byte at the same speed.</li>
-    <li><strong>Speedup</strong> with n cores: completion time with one core, divided by completion time with n cores. More processors help only up to a point.</li>
-    <li><strong>Coarse-grain vs fine-grain:</strong> how big a task each core gets. Frequent coordination means cores spend most of their time communicating. Coarse-grain is usually more efficient (sort a million numbers per core, not three).</li>
-    <li><strong>Race condition</strong> (Lecture 2): the result depends on the exact timing of two threads, that is the order of instructions. Reason: concurrent updates to the same state. Week 10 wording: a fault that occurs when the outcome depends on the order of instructions in concurrent processes. Consequences: wrong results, corrupted data, lost or missing updates, and crashes. If every thread only reads immutable shared data, there is no race, because the order cannot change the result.</li>
-    <li><strong>Critical section:</strong> the code where other cores touching the same resources will cause problems.</li>
-    <li><strong>Mutual exclusion:</strong> only one core (or machine) executes the critical section at a time.</li>
-    <li><strong>Lock:</strong> <code>LOCK(X)</code> locks X and continues if it is free, otherwise waits. <code>UNLOCK(X)</code> unlocks it if it is locked.</li>
-    <li><strong>Deadlock</strong> (bank example): each side holds one lock and waits for the lock the other holds. Neither can make progress. Dining philosophers: each picks up the left fork, then waits for the right fork, which the neighbour already holds.</li>
-    <li><strong>Sequential consistency:</strong> the result is the same as if all cores’ operations ran in some sequential order, and each processor’s operations appear in that order in program order.</li>
-    <li><strong>Strong consistency:</strong> after an update completes, every later access returns the updated value.</li>
-    <li><strong>Weak consistency:</strong> after an update completes, accesses do not necessarily return the new value until some condition is met. Example: the update must reach all replicas.</li>
-    <li><strong>Eventual consistency:</strong> a form of weak consistency. If no more updates are made, eventually all reads return the latest value. Variants named on the slide, not defined: causal consistency, read-your-writes, monotonic writes.</li>
+    <li><strong>Process:</strong> a running program, with its own memory.</li>
+    <li><strong>Thread:</strong> a stream of instructions inside a process. Threads in the same process share memory. Several threads can run at the same time on different cores.</li>
+    <li><strong>Concurrency:</strong> more than one thread or process is in progress in the same period of time. They may take turns on one core, or run truly at the same time on several cores.</li>
+    <li><strong>Parallelism:</strong> the work is split so that several cores do pieces of it at the same time. The aim is to finish sooner.</li>
+    <li><strong>Core:</strong> one processing unit that can run instructions. A multi-core chip (also called a CMP, chip multi-processor) has several cores on one chip, in one processor socket. The cores run at the same time. Inside one core, its threads take turns. This is called time-slicing.</li>
+    <li><strong>Scalability:</strong> the system can grow or shrink with demand, and it grows efficiently. About four times as many machines should give about four times the capacity, not only twice. A bottleneck is the one part that stops this growth. Example: storage that starts at 10&nbsp;TB and grows toward many PB by adding machines.</li>
+    <li><strong>Speedup:</strong> how many times faster the job is with more cores. Speedup = time with 1 core ÷ time with n cores. A speedup of 2 means the job finishes in half the time.</li>
+    <li><strong>Coarse-grain parallelism:</strong> each core is given a <em>large</em> piece of work. The cores then talk to each other only rarely. Example: each core sorts a million numbers, and they merge once at the end.</li>
+    <li><strong>Fine-grain parallelism:</strong> each core is given a <em>tiny</em> piece of work. The cores must talk, wait, and send data very often. Example: each core sorts only three numbers, then has to send them back. Most of the time is spent talking, not sorting. Coarse-grain is usually faster, because less time is wasted on messages.</li>
+    <li><strong>Communication overhead:</strong> the extra time spent sending messages and waiting for other cores, instead of doing the real work.</li>
+    <li><strong>Dependency:</strong> one task cannot start until another task has finished. Example: you cannot merge lists until each list has been sorted. The longest chain of tasks sets the shortest possible time.</li>
+    <li><strong>Embarrassingly parallel:</strong> the tasks do not depend on each other, so they can all run at the same time with almost no messages.</li>
+    <li><strong>Heterogeneity:</strong> the tasks are not equal (some are bigger, harder, or more urgent), or the cores are not equal (some are slower, or have different resources). Deciding which task goes to which core is then a scheduling problem.</li>
+    <li><strong>Race condition:</strong> two or more threads update the same data, and the result changes depending on which thread runs first. If every thread only reads data that nobody changes, there is no race. A race can cause a wrong result, corrupted data, a lost update, or a crash.</li>
+    <li><strong>Critical section:</strong> the part of the code that reads or writes shared data. If two cores run this part at the same time, the result can be wrong.</li>
+    <li><strong>Mutual exclusion:</strong> only one core, or one machine, is allowed inside the critical section at a time. The others wait.</li>
+    <li><strong>Lock:</strong> the tool that enforces mutual exclusion. <code>LOCK(X)</code> takes X if it is free, and waits if someone else holds it. <code>UNLOCK(X)</code> releases it.</li>
+    <li><strong>Deadlock:</strong> two or more processes are stuck forever, because each one is waiting for something that another one in the group is holding. Nobody can move. Bank example: one thread holds Alice’s lock and waits for Bob’s; the other holds Bob’s lock and waits for Alice’s. Dining philosophers: each person holds the left fork and waits for the right fork, which the neighbour is already holding.</li>
+    <li><strong>SMP (symmetric multiprocessing):</strong> all cores share one memory. Any core can read or write any byte, and every access takes the same time.</li>
+    <li><strong>NUMA (non-uniform memory access):</strong> each processor has its own nearby memory. A core can still read any byte, but nearby memory is faster than memory on another processor (about 2–3 times; in the Nehalem example, 65&nbsp;ns nearby and 105&nbsp;ns remote).</li>
+    <li><strong>Shared-nothing:</strong> each machine can use only its own memory. To use another machine’s data, it must send a message over the network.</li>
+    <li><strong>Sequential consistency:</strong> the real run, with cores interleaved, gives the same result as if all the operations had happened one after another, and each core’s own operations stayed in program order.</li>
+    <li><strong>Strong consistency:</strong> once a write has finished, every later read, by anyone, returns that new value.</li>
+    <li><strong>Weak consistency:</strong> after a write finishes, a later read might still see the old value. The new value appears only after some extra condition is met, for example after the write has reached every copy.</li>
+    <li><strong>Eventual consistency:</strong> a type of weak consistency. If nobody writes again, then after some time every read returns the latest value. Until then, a read may be old.</li>
   </ul>
   <h2>Comparisons</h2>
+  <table>
+    <thead><tr><th></th><th>Coarse-grain</th><th>Fine-grain</th></tr></thead>
+    <tbody>
+      <tr><td>Size of each task</td><td>Large. One core does a lot before it needs anyone else.</td><td>Tiny. One core does a little, then must talk to the others.</td></tr>
+      <tr><td>How often cores talk</td><td>Rarely.</td><td>Very often.</td></tr>
+      <tr><td>Sorting example</td><td>Each core sorts a million numbers.</td><td>Each core sorts three numbers.</td></tr>
+      <tr><td>Usual result</td><td>Faster. Most of the time is real work.</td><td>Slower. Most of the time is messages and waiting.</td></tr>
+    </tbody>
+  </table>
   <table>
     <thead><tr><th></th><th>SMP</th><th>NUMA</th><th>Shared-nothing</th></tr></thead>
     <tbody>
@@ -61,9 +81,9 @@
     <tbody>
       <tr><td>Not every algorithm parallelises equally</td><td>Bubblesort is hard to split. Mergesort can split, sort pieces in parallel, then merge.</td></tr>
       <tr><td>Amdahl’s law</td><td>The serial fraction caps the gain.</td></tr>
-      <tr><td>Dependencies</td><td>Longest path from start to finish sets the minimum completion time. “Embarrassingly parallel” has independent tasks.</td></tr>
-      <tr><td>Communication overhead</td><td>Messages and waiting. Past a sweet spot, more cores can make the run slower, because serial work can grow with the number of cores (a message to each core).</td></tr>
-      <tr><td>Heterogeneity</td><td>Tasks differ in size, difficulty, urgency. Cores differ in speed or resources. That is a scheduling problem.</td></tr>
+      <tr><td>Dependencies</td><td>A task that must wait for another task. The longest chain of waiting sets the shortest possible time. Embarrassingly parallel work has no such waiting: the tasks are independent.</td></tr>
+      <tr><td>Communication overhead</td><td>Time spent on messages and waiting, not on the real work. After a point, more cores make the job slower, because the program must send a message to every extra core.</td></tr>
+      <tr><td>Heterogeneity</td><td>Tasks are unequal in size, difficulty, or urgency, or cores are unequal in speed or resources. Someone has to decide which task runs where.</td></tr>
     </tbody>
   </table>
   <table>
