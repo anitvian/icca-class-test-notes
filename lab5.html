@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <div class="wrap">
-    <p class="kicker">File: Week 6 Lab.pdf · Lab Exercise 5</p>
+    <p class="kicker">Agents and Kubernetes</p>
     <h1>Agentic orchestration</h1>
     <nav>
       <a href="index.html">Home</a>
@@ -22,15 +22,17 @@
   </div>
 </header>
 <main class="wrap">
-  <div class="callout">
-    Lab 5 builds on the Kubernetes Deployment from Lab 4. Revise Weeks 7–9 first. Use this page for the agent loop, the CPU rules, and the commands.
-  </div>
+  <p class="lead">A small program watches CPU use and asks Kubernetes to add or remove copies of a website.</p>
 
-  <h2>What the lab is for</h2>
+  <h2>Definitions</h2>
   <ul>
-    <li>Prerequisite: Ubuntu 22.04 Azure VM, Lab 4 done, MicroK8s running, internet, Python 3.10 or later, admin rights to install Ollama.</li>
-    <li>Learning outcomes: explain Observe → Decide → Act → Verify. Use a bounded rule-based agent to scale a Kubernetes Deployment. Explain what an LLM adviser can and cannot do. Run monitoring, decision, safety, and execution roles. Separate Kubernetes orchestration from agent orchestration.</li>
-    <li><strong>Kubernetes</strong> orchestrates containers: deployment, scaling, recovery. <strong>The Python agents</strong> decide whether to request a scaling action. In Part C the agents are threads of one Python process. They are not separate VMs or Pods.</li>
+    <li><strong>Kubernetes:</strong> the system that runs containers. It starts them, adds or removes copies, and restarts them if they die.</li>
+    <li><strong>Agent:</strong> a program that looks at the current situation, chooses an action, and can ask Kubernetes to carry it out.</li>
+    <li><strong>Reflex agent:</strong> uses the current reading and fixed rules. It does not learn. Same input, same decision.</li>
+    <li><strong>LLM adviser:</strong> a language model reads a policy written in English and suggests an action. It does not control Kubernetes itself.</li>
+    <li><strong>Safety gate:</strong> a fixed check that accepts or rejects the suggestion. If the model disagrees with the rules, the rules win.</li>
+    <li><strong>Orchestrator:</strong> the part that runs the other agents in order and checks the result. In this lab they are roles inside one Python program, not separate machines.</li>
+    <li><strong>The loop:</strong> Observe, then Decide, then Validate, then Act, then Verify. Look, choose, check, do, confirm.</li>
   </ul>
 
   <h2>Three designs</h2>
@@ -98,11 +100,11 @@
     </tbody>
   </table>
 
-  <h2>Mistakes the handout names</h2>
+  <h2>Common mistakes</h2>
   <table>
     <thead><tr><th>What goes wrong</th><th>What the lab says to do</th></tr></thead>
     <tbody>
-      <tr><td>Copy Python out of the Word or PDF handout</td><td>Tabs and spaces break. Download the <code>.py</code> files. <code>TabError</code> or <code>IndentationError</code> means download again.</td></tr>
+      <tr><td>Copy Python from a document</td><td>Spaces break. Download the <code>.py</code> files. A tab or indent error means download them again.</td></tr>
       <tr><td><code>curl</code> 404</td><td>Check internet, repository, branch, and the exact filename. Do not continue with a missing file.</td></tr>
       <tr><td><code>microk8s: command not found</code></td><td>It should have been installed in Lab 4. Check <code>snap list microk8s</code>.</td></tr>
       <tr><td>Deployment not found</td><td>Create <code>static-site</code> with the Section 1 command.</td></tr>
@@ -112,12 +114,6 @@
     </tbody>
   </table>
 
-  <h2>If a lab question appears</h2>
-  <ol>
-    <li>CPU 98 is an alert, not a scale-up. CPU 76 scales by one only while replicas are below 4. CPU 20 scales down only while replicas are above 1. CPU 50 does nothing.</li>
-    <li>The LLM recommends. The safety gate decides. Disagreement uses the reflex rule.</li>
-    <li>Kubernetes runs the containers. The agent decides whether to ask for a scale.</li>
-  </ol>
   <h2>Practice questions</h2>
   <ol class="mcq">
     <li>
@@ -181,7 +177,7 @@
       <p class="answer"><strong>Answer: B.</strong></p>
     </li>
   </ol>
-  <footer>Week 6 Lab. The pattern is Observe → Decide → Validate → Act → Verify.</footer>
+  <footer>Agents, safety checks, and scaling rules.</footer>
 </main>
 </body>
 </html>

@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <div class="wrap">
-    <p class="kicker">Test week 9 · Week 9 Lecture 1 · Ali Bukhari</p>
+    <p class="kicker">CPU and GPU</p>
     <h1>CPU vs GPU: performance and energy</h1>
     <nav>
       <a href="index.html">Home</a>
@@ -22,19 +22,20 @@
   </div>
 </header>
 <main class="wrap">
-  <p class="lead">On the Week 10 topic list with CAP. Zero questions in Mock Test 02. Still in scope for the 36-question paper: concepts, CPU vs GPU, trade-offs, energy and power.</p>
+  <p class="lead">When to use a CPU, when to use a GPU, and why a hungrier chip can use less energy.</p>
 
   <h2>Definitions</h2>
   <ul>
-    <li><strong>CPU:</strong> general-purpose. Fewer cores, each powerful and complex. Strong at control, branching, and varied instructions. Suits operating systems, databases, web requests, and sequential work. Designed to finish complex individual tasks quickly. The picture: cores, control logic, a large cache.</li>
-    <li><strong>GPU:</strong> many smaller processing units, thousands of lightweight threads, high-throughput parallel work. Suits graphics, AI, and scientific simulation. Designed to do many similar calculations at once. Has dedicated memory (VRAM).</li>
-    <li><strong>Latency vs throughput:</strong> the slide’s analogy is a motorcycle (CPU: one urgent task, fast response, mostly serial) versus a bus (GPU: many similar tasks, a large amount of work together).</li>
-    <li><strong>Parallel processing:</strong> split a large problem into smaller tasks that run at the same time. Serial: four tasks take four time steps. Parallel and independent: one time step. GPU acceleration fits when many similar calculations can run concurrently. Tasks should be independent, or substantially independent.</li>
-    <li><strong>Streaming multiprocessor (SM):</strong> the GPU contains multiple SMs. Each SM contains CUDA cores. Tensor cores accelerate suitable matrix operations. Thousands of threads hide memory-access delays.</li>
-    <li><strong>Slide’s hardware example, not a general law:</strong> NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 92.2 billion transistors, 188 SMs, 188 × 128 = 24,064 CUDA cores.</li>
-    <li><strong>VRAM:</strong> video RAM. Capacity is how much fits, in GB. Bandwidth is how fast data reaches the processors, in GB/s. High Bandwidth Memory (HBM) is named. CPU-to-GPU transfer adds time and energy.</li>
-    <li><strong>Power:</strong> rate of energy use, in watts. <strong>Energy:</strong> total consumed, in joules or watt-hours. Energy = average power × execution time. 1&nbsp;Wh = 3,600&nbsp;J. Lower power does not automatically mean lower total energy.</li>
-    <li><strong>Cloud cost per run</strong> = hourly price × runtime in hours.</li>
+    <li><strong>CPU:</strong> a general processor. It has fewer cores, and each core is strong. It is good at decisions, branches, and mixed work such as an operating system, a database, or one web request. It finishes one complicated job quickly.</li>
+    <li><strong>GPU:</strong> a chip with many small cores and its own memory, called VRAM. It runs thousands of light threads at once. It is good at graphics, AI, and science, where the same kind of sum is done many times.</li>
+    <li><strong>Latency:</strong> how fast one job gets an answer. A CPU is like a motorbike: one urgent trip, done quickly.</li>
+    <li><strong>Throughput:</strong> how much total work is finished. A GPU is like a bus: many similar trips at once.</li>
+    <li><strong>Parallel processing:</strong> split one big job into smaller jobs that run at the same time. Four jobs in a line take four steps. Four independent jobs at once take one step.</li>
+    <li><strong>Streaming multiprocessor (SM):</strong> a group of cores inside the GPU. Each SM holds CUDA cores. Tensor cores speed up suitable matrix sums. Lots of threads hide the wait for memory.</li>
+    <li><strong>VRAM:</strong> the GPU’s own memory. Capacity, in GB, is how much fits. Bandwidth, in GB/s, is how fast data reaches the cores. Copying data from the CPU’s memory to VRAM costs time and energy.</li>
+    <li><strong>Power:</strong> how fast energy is being used, in watts (W).</li>
+    <li><strong>Energy:</strong> the total used, in joules (J). Energy = average power × time. 1 watt-hour = 3,600 J. A chip that uses more power can still use less energy if it finishes much sooner.</li>
+    <li><strong>Cost of one run:</strong> price per hour × hours the job runs.</li>
   </ul>
 
   <h2>Comparisons</h2>
@@ -46,10 +47,10 @@
       <tr><td>Execution</td><td>Sequential and varied</td><td>Repeated parallel work</td></tr>
       <tr><td>Memory</td><td>Large cache, low-latency access</td><td>High memory bandwidth. VRAM may be limited</td></tr>
       <tr><td>Best workload</td><td>Complex, irregular</td><td>Large and highly parallel</td></tr>
-      <tr><td>Limits on the slide</td><td>Fewer parallel units. Lower throughput on massively parallel work. Lower memory bandwidth than many GPUs</td><td>Threads are less powerful. Weak on small or sequential work. Transfer overhead. VRAM capacity</td></tr>
+      <tr><td>Limits</td><td>Fewer cores that run at once. Weaker on huge parallel jobs. Often less memory bandwidth than a GPU</td><td>Each thread is weaker. Poor for small or one-step-at-a-time jobs. Copying data costs time. VRAM can fill up</td></tr>
     </tbody>
   </table>
-  <p>The slide’s sentence: neither processor is better in general. The workload decides. A GPU is not automatically faster, cheaper, or more energy efficient.</p>
+  <p>Neither chip is always better. The job decides. A GPU is not automatically faster, cheaper, or more energy efficient.</p>
   <table>
     <thead><tr><th>GPU acceleration works when</th><th>It may not help when</th></tr></thead>
     <tbody>
@@ -83,7 +84,7 @@
       <tr>
         <td>Sequential or irregular. Low response latency matters. Small workload. Extensive branching. GPU overhead cannot be recovered.</td>
         <td>Highly parallel. Large. Computation-heavy. Data can stay in VRAM. The shorter runtime pays for the higher power.</td>
-        <td>CPU does input/output, control, and orchestration. GPU does the heavy parallel sections. The slide says most production systems use both.</td>
+        <td>The CPU does input, output, and control. The GPU does the heavy parallel part. Most real systems use both.</td>
       </tr>
     </tbody>
   </table>
@@ -154,21 +155,13 @@
     <p>The bar chart is in pence: about 0.83p vs 0.56p. Check: 0.50/60 = 0.00833…, and 2/360 = 0.00555…</p>
   </div>
   <div class="card">
-    <p><strong>One example power split</strong> (the slide calls it an example scenario, so treat the bands as that scenario):</p>
+    <p><strong>One example of where a computer’s power goes:</strong></p>
     <ul>
       <li>CPU/GPU 30–40%. Memory 5–7%. Storage 5–10%.</li>
       <li>Motherboard and chipset 10–20%. Cooling 5–10%. Peripherals 5–10%.</li>
     </ul>
   </div>
 
-  <h2>Most likely questions, in the mock’s style</h2>
-  <ol>
-    <li>A CPU is for… low-latency, complex, branching, sequential work (a web request). A GPU is for… many similar independent calculations (training, matrix multiply, large N-body).</li>
-    <li>Why a faster-drawing GPU can use less energy: energy is power × time, and the slide’s 250&nbsp;W for 10&nbsp;s beats 100&nbsp;W for 60&nbsp;s (2,500&nbsp;J vs 6,000&nbsp;J, about 58% less).</li>
-    <li>Doubling N in the basic N-body code multiplies work by about four.</li>
-    <li>Name one reason a GPU can be slower or cost more: transfer overhead, small problem, branching, irregular memory, low utilisation, or a short run that does not pay back the hourly price.</li>
-    <li>Put the six host/device steps in order, especially “copy to VRAM” before the kernel, and “copy results back” after synchronisation.</li>
-  </ol>
   <h2>Practice questions</h2>
   <ol class="mcq">
     <li>
@@ -242,7 +235,7 @@
       <p class="answer"><strong>Answer: B.</strong></p>
     </li>
   </ol>
-  <footer>Week 9 Lecture 1. GPUs are used for graphics, AI, and scientific simulation, including large N-body problems.</footer>
+  <footer>CPU, GPU, energy, and cost.</footer>
 </main>
 </body>
 </html>

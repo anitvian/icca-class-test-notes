@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <div class="wrap">
-    <p class="kicker">Test week 8 · Week 8 Lecture 1 · Week 10 internet and fault slides</p>
+    <p class="kicker">Internet, faults, and failures</p>
     <h1>Internet, faults and failures</h1>
     <nav>
       <a href="index.html">Home</a>
@@ -22,31 +22,33 @@
   </div>
 </header>
 <main class="wrap">
-  <p class="lead">Week 10 topic list: TCP, packets, IPs, routing and paths, causes and types of faults, fault tolerance, consistency models. CAP itself is on the next page. Consistency-model definitions also appear in Week 7 Lecture 2.</p>
+  <p class="lead">How a message crosses the Internet, and what happens when a part breaks.</p>
 
   <h2>Definitions</h2>
   <ul>
-    <li><strong>Client–server</strong> (Week 10 diagram): the client sends a request, the server sends a response.</li>
-    <li><strong>HTTP:</strong> describes how web pages are requested. Example on the slide: <code>GET / HTTP/1.1</code> and <code>HTTP/1.1 200 OK</code>.</li>
-    <li><strong>HTML:</strong> the language the page is written in. Not a request protocol.</li>
-    <li><strong>The Internet:</strong> tens of thousands of interconnected networks. Routers and switches forward data from link to link. The path is usually, but not always, the shortest.</li>
-    <li><strong>Packet</strong> (Week 10): a small segment of a larger message, communicated over a network. Lecture: each packet takes the path independently. No dedicated connection, unlike the telephone network. Typically up to 1,500 bytes. Week 10 also says 1.5&nbsp;KB.</li>
-    <li><strong>IP address:</strong> each machine has one. Machines in the same network get similar addresses, usually from a range. Each packet has a source and a destination address. A router’s forwarding table maps ranges to the link to use. The header sketch is an IPv4 packet (bit 0 to bit 31).</li>
-    <li><strong>Routing:</strong> networks exchange routing information. If a connection or router fails, that information is updated. Result named on the slide: global reachability. Any machine can, in principle, talk to any other.</li>
-    <li><strong>Bottleneck capacity:</strong> the rate of a path is the capacity of its slowest link. Available capacity is lower again when other traffic shares that link. The bottleneck is usually an access or edge link, not the high-capacity core.</li>
-    <li><strong>Propagation delay:</strong> speed of light 299&nbsp;792&nbsp;458&nbsp;m/s. Latency matters. The traceroute example is to www.mpi-sws.org (139.19.1.156), and the slide labels round-trip time. A later slide compares RTT with geographical distance against a theoretical best set by the speed of light in fibre. No formula is printed.</li>
-    <li><strong>Queueing delay and loss:</strong> send too fast and the router queues packets, so end-to-end delay rises. If the queue fills, packets are dropped. Packets are also dropped because of bit errors, a failed link or router, or an expired hop count. TCP retransmits what was lost.</li>
-    <li><strong>TCP:</strong> a reliable stream of bytes. Delivers packets to the application in order. Retransmits lost packets. Congestion control: do not send faster than the path can take. Flow control: do not overwhelm the receiver. The picture is data packets one way and ACKs the other way.</li>
-    <li><strong>Socket:</strong> one end of a network connection. It is uniquely identified by an <strong>IP address and a port number</strong>. Not by MAC and IP, not by hostname and subnet mask, and not by the network card and the protocol. A TCP connection is the pair of sockets: the client’s IP and port, and the server’s IP and port.</li>
-    <li><strong>Server-side calls.</strong> <code>socket()</code> creates the endpoint. <code>bind()</code> attaches the local IP and port. <code>listen()</code> marks that socket <strong>passive</strong>, meaning it will be used to accept incoming connection requests. It does not poll the network, it does not open the connection, and it does not send an acknowledgement. <code>accept()</code> takes one established connection off the queue. The client uses <code>connect()</code>, which starts the handshake.</li>
-    <li><strong>Three-way handshake:</strong> synchronise, then synchronise-acknowledge, then acknowledge. That handshake is what <code>connect()</code> and <code>accept()</code> complete. <code>listen()</code> only prepares the server to take part.</li>
-    <li><strong>Distributed system</strong> (Week 10): a collection of computers that do not have shared memory, yet look like a single computer to its users.</li>
-    <li><strong>Wide-area complications:</strong> slower, less reliable communication; higher and more variable latency; lower bottleneck capacity; packet loss, reordering, queueing delay; more faults (broken nodes, partitions).</li>
-    <li><strong>Fault:</strong> a component is not working correctly. It can cause a failure. Week 10: a malfunction that causes a component not to work correctly.</li>
-    <li><strong>Failure:</strong> the system as a whole is not working correctly. Week 10: the system cannot perform its function correctly.</li>
-    <li><strong>Crash fault:</strong> the node stops. Examples: OS crash, power loss.</li>
-    <li><strong>Rational behaviour:</strong> the owner manipulates the node to increase profit. Example: traffic attraction. A provider picks among routes, then has an incentive to announce a route as better than it is, so traffic is attracted.</li>
-    <li><strong>Byzantine fault:</strong> arbitrary. The node may stop, tamper, lie, attack other nodes, send spam, or spy. Examples named: hacked node, data corruption, hardware defect. Week 10: inconsistent behaviour or unreliable information.</li>
+    <li><strong>Client–server:</strong> the client asks for something. The server sends the answer back.</li>
+    <li><strong>HTTP:</strong> the rules for asking for a web page. A request looks like <code>GET / HTTP/1.1</code>. A success answer starts with <code>HTTP/1.1 200 OK</code>.</li>
+    <li><strong>HTML:</strong> the language the page itself is written in. HTTP asks for the page. HTML is the page.</li>
+    <li><strong>Internet:</strong> many networks joined together. Routers and switches pass data from one link to the next. The path is usually the shortest, but not always.</li>
+    <li><strong>Packet:</strong> a small piece of a bigger message, usually up to 1,500 bytes (about 1.5&nbsp;KB). Each packet travels on its own. There is no line kept open for you, unlike a phone call.</li>
+    <li><strong>IP address:</strong> the number that names a machine. Machines in the same network have similar numbers. Every packet carries a source address and a destination address. A router’s forwarding table says which link to use for each range of addresses.</li>
+    <li><strong>Routing:</strong> networks tell each other how to reach places. If a link or router dies, they update those directions. That is why, in principle, any machine can reach any other machine.</li>
+    <li><strong>Bottleneck:</strong> the slowest link on the path. The path cannot go faster than that link. If other people’s traffic uses the same link, you get even less speed. The slow link is usually near the edge, not in the fast core of the network.</li>
+    <li><strong>Latency:</strong> how long a message takes to arrive. Light travels at 299,792,458&nbsp;m/s, so distance sets a minimum delay. Round-trip time (RTT) is the time to go there and back.</li>
+    <li><strong>Queueing and loss:</strong> if you send faster than a router can forward, it stores packets in a queue and delay grows. If the queue fills up, packets are dropped. Packets are also dropped because of damaged bits, a dead link, or too many hops. TCP sends lost packets again.</li>
+    <li><strong>TCP:</strong> a reliable stream of bytes. It puts packets back in order, resends lost ones, slows down if the path is busy (congestion control), and slows down if the receiver cannot keep up (flow control).</li>
+    <li><strong>Socket:</strong> one end of a connection. It is named by an IP address and a port number. A full TCP connection is two sockets: yours and the other machine’s.</li>
+    <li><strong><code>listen()</code>:</strong> on the server, after <code>socket()</code> and <code>bind()</code>, this marks the socket as passive. Passive means “I will accept incoming connections.” It does not search for clients, it does not open the connection, and it does not send an acknowledgement. <code>accept()</code> takes one ready connection. The client calls <code>connect()</code>.</li>
+    <li><strong>Three-way handshake:</strong> synchronise, then synchronise-acknowledge, then acknowledge. This is how the two sides agree the connection is open.</li>
+    <li><strong>Distributed system:</strong> several computers, with no shared memory, that look like one computer to the user.</li>
+    <li><strong>Fault:</strong> one part is not working correctly. It might cause a failure, but it might also be hidden.</li>
+    <li><strong>Failure:</strong> the system as a whole cannot do its job correctly.</li>
+    <li><strong>Crash fault:</strong> the machine stops. Examples: the operating system crashes, or the power goes off.</li>
+    <li><strong>Rational fault:</strong> the owner changes the machine’s behaviour to make more money. Example: a network says its route is better than it really is, so more traffic comes its way.</li>
+    <li><strong>Byzantine fault:</strong> the machine can do anything. It may stop, change data, lie, attack others, or send junk. A hacked machine, corrupted data, or a broken chip can all do this.</li>
+    <li><strong>Replication:</strong> every server stores a full copy of the same data. One crash can be hidden, because another copy is still there. The hard part is keeping the copies the same.</li>
+    <li><strong>Data partition:</strong> the data is split, and each server stores a different part. Adding servers adds space. This is not the same as a network partition, which means a link is cut.</li>
+    <li><strong>Hybrid:</strong> the data is split, and each part is also copied. You get more space, and a spare copy if one server dies.</li>
   </ul>
 
   <h2>Comparisons</h2>
@@ -60,11 +62,11 @@
     <thead><tr><th></th><th>Fault</th><th>Failure</th></tr></thead>
     <tbody>
       <tr><td>Scope</td><td>One component is wrong</td><td>The whole system is wrong</td></tr>
-      <tr><td>Relation</td><td>Can be masked, so users still get the right answer</td><td>Happens when faults are not masked</td></tr>
+      <tr><td>Relation</td><td>Can be hidden, so the user still gets the right answer</td><td>Happens when the fault is not hidden</td></tr>
     </tbody>
   </table>
   <table>
-    <thead><tr><th>Fault model</th><th>What the faulty machine does</th><th>Slide example</th></tr></thead>
+    <thead><tr><th>Fault type</th><th>What the machine does</th><th>Example</th></tr></thead>
     <tbody>
       <tr><td>Crash</td><td>Stops</td><td>OS crash, power loss</td></tr>
       <tr><td>Rational</td><td>Acts to increase the owner’s profit</td><td>BGP-style traffic attraction: announce a “GREAT” route</td></tr>
@@ -72,62 +74,13 @@
     </tbody>
   </table>
   <table>
-    <thead><tr><th>Misconception on the slide</th><th>What the slide says instead</th></tr></thead>
+    <thead><tr><th>Easy mistake</th><th>What is actually true</th></tr></thead>
     <tbody>
-      <tr><td>“Faults are rare exceptions”</td><td>At scale they happen all the time. You cannot stop the system to handle them.</td></tr>
-      <tr><td>“Faulty machines always crash”</td><td>If you only handle crash faults, another fault type can go very badly. Faults can be correlated. Rational and Byzantine faults are real.</td></tr>
+      <tr><td>“Faults are rare”</td><td>In a big system they happen all the time. You cannot stop the whole system to fix one.</td></tr>
+      <tr><td>“A broken machine always just stops”</td><td>It may lie or act for profit. Planning only for crashes is not enough. Faults can also happen together.</td></tr>
     </tbody>
   </table>
 
-  <h2>Diagrams to redraw</h2>
-  <h3>One web request</h3>
-  <ol class="steps">
-    <li>Browser asks a server (the slide’s story is a server in California) for the page.</li>
-    <li>The request is HTTP, for example <code>GET / HTTP/1.1</code>. The page body is HTML. The status line is <code>HTTP/1.1 200 OK</code>.</li>
-    <li>Request and response are packets. Each packet crosses the path on its own. There is no dedicated connection.</li>
-    <li>Draw the path as a chain of networks (the slide names Google, Cogent, AT&amp;T, Level 3) with routers and switches.</li>
-  </ol>
-  <h3>Forwarding</h3>
-  <ol class="steps">
-    <li>Packet header: source IP, destination IP, data, and a mark that it is IPv4.</li>
-    <li>Router looks up a range in its forwarding table and picks a link.</li>
-    <li>On failure, routing information is updated, which is how the slide explains global reachability.</li>
-  </ol>
-  <h3>TCP byte stream</h3>
-  <ol class="steps">
-    <li>Sender and receiver each have TCP.</li>
-    <li>Data packets go sender → receiver (the sketch numbers them, and shows one reordered).</li>
-    <li>ACKs go back.</li>
-    <li>Handshake: synchronise, then synchronise-acknowledge, then acknowledge. On the server this sits behind <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>.</li>
-  </ol>
-  <h3>Fault masked vs failure</h3>
-  <ol class="steps">
-    <li>Several replicas. A correct case: a client asks “what is X?” and the copies agree (the slide uses X = 5).</li>
-    <li>A fault that is masked: something is wrong in a component and the system still answers correctly.</li>
-    <li>Faults that cause failure: the client can observe the wrong value (the slide shows a copy at X = 3).</li>
-  </ol>
-  <h3>Replication, partition, hybrid</h3>
-  <ol class="steps">
-    <li><strong>Replication:</strong> every server holds a copy of the same resource. One crash can be masked. The cost is keeping the copies consistent.</li>
-    <li><strong>Partition:</strong> the resource is split, and each server holds a different part. Capacity grows as you add servers. This is a split of the data. It is not the same thing as a network partition, which is a cut link.</li>
-    <li><strong>Hybrid:</strong> the data is partitioned, and each part is replicated. You get scale and a copy to survive a crash. Consistency still has to be maintained inside each replica group.</li>
-  </ol>
-
-  <h2>Causes of faults listed on the slide</h2>
-  <ul>
-    <li>Node loses power. Hard disk fails. Administrator erases data or misconfigures the node. Software bug.</li>
-    <li>Network overload drops many packets.</li>
-    <li>Hacker. Disgruntled employee. Fire in the data centre. Police confiscate the node.</li>
-  </ul>
-
-  <h2>Most likely questions, in the mock’s style</h2>
-  <ol>
-    <li>TCP’s job is… reliable ordered delivery, retransmission, congestion control, flow control. Not “it finds an IP route” (that is IP).</li>
-    <li>A packet is… a small piece of a larger message, forwarded independently, no dedicated connection, about 1,500 bytes.</li>
-    <li>Fault vs failure, and crash vs rational vs Byzantine. Rational = selfish profit (traffic attraction). Byzantine = arbitrary, not “it always stops”.</li>
-    <li>At scale, faults are normal, and handling only crashes is not enough.</li>
-    <li><code>listen()</code> marks the socket passive so it will accept connections. A socket is an IP address plus a port. The handshake order is synchronise, synchronise-acknowledge, acknowledge.</li>
-  </ol>
   <h2>Practice questions</h2>
   <ol class="mcq">
     <li>
@@ -211,7 +164,7 @@
       <p class="answer"><strong>Answer: C.</strong></p>
     </li>
   </ol>
-  <footer>Week 8 Lecture 1 and the Week 10 class-test slides on client–server, HTTP, packets, TCP, faults, and the three architecture pictures.</footer>
+  <footer>Packets, TCP, and faults.</footer>
 </main>
 </body>
 </html>

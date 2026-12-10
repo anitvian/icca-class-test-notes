@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <div class="wrap">
-    <p class="kicker">Test week 7 · Lecture 5 · Week 7 Lecture 1 and Lecture 2</p>
+    <p class="kicker">Concurrency and scalability</p>
     <h1>Concurrency and scalability</h1>
     <nav>
       <a href="index.html">Home</a>
@@ -22,7 +22,7 @@
   </div>
 </header>
 <main class="wrap">
-  <p class="lead">Week 10 topic list: parallel programming, parallelisation and scalability, Amdahl’s law, threads and processes, consistency and synchronisation, mutual exclusion and locking.</p>
+  <p class="lead">How several cores share work, and how that goes wrong.</p>
 
   <h2>Definitions</h2>
   <ul>
@@ -65,7 +65,7 @@
   <table>
     <thead><tr><th></th><th>SMP</th><th>NUMA</th><th>Shared-nothing</th></tr></thead>
     <tbody>
-      <tr><td>Memory</td><td>One shared memory. Any CPU, any byte, same latency.</td><td>Memory is local to a processor. Any CPU can still access any byte. Local is faster (slide says 2–3×). Nehalem example: remote 105&nbsp;ns vs local 65&nbsp;ns.</td><td>Each CPU only sees local memory. Remote data needs a message.</td></tr>
+      <tr><td>Memory</td><td>One shared memory. Any CPU, any byte, same access time.</td><td>Each processor has nearby memory. A core can still read any byte, but nearby memory is about 2–3 times faster. Example: 65&nbsp;ns nearby, 105&nbsp;ns remote.</td><td>Each machine sees only its own memory. Remote data needs a message.</td></tr>
       <tr><td>Pros</td><td>Simple. Easy load balancing.</td><td>Better scalability.</td><td>Much better scalability.</td></tr>
       <tr><td>Cons</td><td>Limited scalability (about 10 processors). Expensive.</td><td>Programming is a bit harder. Scalability still limited.</td><td>Nontrivial programming model.</td></tr>
     </tbody>
@@ -77,7 +77,7 @@
     </tbody>
   </table>
   <table>
-    <thead><tr><th>Limit on speedup</th><th>What the recap names</th></tr></thead>
+    <thead><tr><th>What limits speedup</th><th>Meaning</th></tr></thead>
     <tbody>
       <tr><td>Not every algorithm parallelises equally</td><td>Bubblesort is hard to split. Mergesort can split, sort pieces in parallel, then merge.</td></tr>
       <tr><td>Amdahl’s law</td><td>The serial fraction caps the gain.</td></tr>
@@ -87,7 +87,7 @@
     </tbody>
   </table>
   <table>
-    <thead><tr><th>Deadlock response (dining philosophers)</th><th>Rule on the slide</th></tr></thead>
+    <thead><tr><th>How to stop a deadlock</th><th>What you do</th></tr></thead>
     <tbody>
       <tr><td>Lock manager</td><td>A waiter. Philosophers must ask before picking up any fork. Deadlock goes away, because the waiter never hands out a pair that will cycle. Scalability suffers: the waiter is a single queue.</td></tr>
       <tr><td>Resource hierarchy</td><td>Number the forks. Always pick up the lower number first. Circular wait is impossible, so no deadlock. The cost is that the order is global and unnatural, and a philosopher can be forced to wait even when a safe fork is free.</td></tr>
@@ -95,56 +95,25 @@
     </tbody>
   </table>
 
-  <h2>Diagrams to redraw</h2>
-  <h3>Scale increases complexity</h3>
-  <ol class="steps">
-    <li>Single-core machine.</li>
-    <li>Multicore server: true concurrency.</li>
-    <li>Cluster: network and message passing.</li>
-    <li>Large-scale distributed system: more failure modes (faulty nodes).</li>
-    <li>Wide-area network: even more failure modes, plus incentives and laws.</li>
-  </ol>
-  <h3>Why multi-core exists</h3>
-  <ul>
-    <li>Single-core clocks are hard to push higher: heat, speed of light, hard design and verification, large teams, server farms needing expensive air-conditioning.</li>
-    <li>Many new applications are multithreaded.</li>
-    <li>The OS treats each core as a processor and schedules threads or processes onto cores. Windows, Linux, and Mac OS X are named as supporting this.</li>
-  </ul>
-  <h3>Sequential consistency picture</h3>
-  <ol class="steps">
-    <li>Two cores run interleaved operations (example labels T1…T6 split across the cores).</li>
-    <li>Draw a single hypothetical order that keeps each core’s own program order.</li>
-    <li>Same start state and that order must give the same result as the real interleaving.</li>
-  </ol>
-  <h3>Bank transfer race, then deadlock</h3>
-  <ol class="steps">
-    <li>Alice sends £100 to Bob. Bob sends £500 to Alice. Start: Alice £100, Bob £500.</li>
-    <li>Without locks, each thread reads both balances, then writes. The slide’s trace ends on inconsistent balances (the picture shows several intermediate figures, including a path down to Alice £100 / Bob £300). The point on the slide is: the result depends on order.</li>
-    <li>With one lock per account, taken in opposite orders, each thread locks one person and blocks on the other. Label that deadlock.</li>
-    <li>The “locking helps” slide is the same two threads when they do not block forever: balances move, then both unlock.</li>
-  </ol>
-
-  <h2>Formula</h2>
+  <h2>Amdahl’s law</h2>
   <div class="card">
-    <p>Let <em>f</em> be the fraction that can be parallelised, and <em>S</em><sub>part</sub> the speedup of that part.</p>
-    <p><em>S</em><sub>overall</sub> = 1 / ( (1 − f) + f / <em>S</em><sub>part</sub> )</p>
-    <p><strong>Worked example on the slide.</strong> Parallel part is 10× faster, but only 40% of the program can use it. f = 0.4, S<sub>part</sub> = 10.</p>
+    <p><strong>Amdahl’s law</strong> says the whole program cannot go faster than the part you cannot split. Let <em>f</em> be the fraction you can run in parallel, and <em>S</em><sub>part</sub> how many times faster that fraction becomes.</p>
+    <p>Overall speedup = 1 / ( (1 − f) + f / <em>S</em><sub>part</sub> )</p>
+    <p>Example: 40% of a 100-second program becomes 10 times faster. f = 0.4, S<sub>part</sub> = 10.</p>
     <ul>
-      <li>S<sub>overall</sub> = 1 / (0.6 + 0.4/10) = 1 / 0.64 = 1.56</li>
-      <li>Same story in time: 100&nbsp;s program. 40&nbsp;s becomes 4&nbsp;s. 60&nbsp;s stays 60&nbsp;s. Total 64&nbsp;s. Speedup 100/64 = 1.56.</li>
-      <li>If that 40% became infinitely fast, 60&nbsp;s would remain. S<sub>max</sub> = 1 / (1 − 0.4) = 1 / 0.6 ≈ 1.67.</li>
+      <li>Speedup = 1 / (0.6 + 0.04) = 1 / 0.64 = 1.56</li>
+      <li>In time: 40 seconds becomes 4 seconds. The other 60 seconds stay 60. Total 64 seconds. 100 / 64 = 1.56</li>
+      <li>Even if that 40% took no time at all, 60 seconds would remain. The best possible speedup is 1 / 0.6 ≈ 1.67</li>
     </ul>
-    <p>Key sentence from the slide: overall performance is limited by the part you cannot accelerate.</p>
   </div>
 
-  <h2>Most likely questions, in the mock’s style</h2>
-  <ol>
-    <li>A race condition is best described as the outcome depending on the order of concurrent instructions. It needs a concurrent update. Read-only access to immutable data does not race. Consequences include wrong results, corruption, missing data, and crashes.</li>
-    <li>Locking can cause a deadlock when… (each process waits for a resource held by another in the group).</li>
-    <li>More parallelism is not always better. Communication overhead, data sent to every core, and tasks waiting on each other can make extra cores slower. The limits named in the lecture are Amdahl’s law, dependencies, communication overhead, and heterogeneity. The mock answer is all of those, not “none of the above”.</li>
-    <li>Pick SMP, NUMA, or shared-nothing from a one-line description (uniform shared memory vs local-faster vs message passing).</li>
-    <li>Amdahl number: f = 0.4 and a 10× parallel part → about 1.56, and the ceiling if the parallel part is free → about 1.67. Strong vs weak vs eventual consistency is also defined in this week, and again in Week 9.</li>
-  </ol>
+  <h2>A short example</h2>
+  <ul>
+    <li>Alice has £100 and Bob has £500. Alice sends Bob £100. Bob sends Alice £500. Both transfers run at the same time.</li>
+    <li>With no locks, each transfer reads the old balances and writes them back. Who writes last decides the result, so money can be lost. That is a race.</li>
+    <li>With one lock per person, if they lock Alice and Bob in opposite orders, each waits for the other’s lock. That is a deadlock.</li>
+  </ul>
+
   <h2>Practice questions</h2>
   <ol class="mcq">
     <li>
@@ -229,7 +198,7 @@
       <p class="answer"><strong>Answer: B.</strong></p>
     </li>
   </ol>
-  <footer>Week 7 Lecture 1, Week 7 Lecture 2, Week 10 class-test definitions of scalability and race condition.</footer>
+  <footer>Concurrency, locks, and speedup.</footer>
 </main>
 </body>
 </html>
