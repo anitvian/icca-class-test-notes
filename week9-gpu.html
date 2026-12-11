@@ -90,26 +90,26 @@
   </table>
   <p>A web request stays on the CPU: it is small, sequential, and latency-sensitive. Neural-network training goes to the GPU: many similar independent calculations. A hybrid system uses the CPU for control and input/output, and the GPU for the parallel section.</p>
 
-  <h2>Diagrams to redraw</h2>
-  <h3>Host and device, six steps</h3>
+  <h2>The steps, in order</h2>
+  <h3>How a CPU uses a GPU</h3>
   <ol class="steps">
-    <li>CPU (host) prepares the input.</li>
-    <li>Copy system RAM → GPU VRAM.</li>
-    <li>CPU launches a GPU kernel.</li>
-    <li>GPU threads process different data elements. Inside the device: SMs, CUDA cores, threads.</li>
-    <li>The program synchronises with the GPU.</li>
-    <li>Copy the results back to CPU memory.</li>
+    <li>The CPU prepares the input.</li>
+    <li>The data is copied from the computer’s memory into the GPU’s memory (VRAM).</li>
+    <li>The CPU starts the GPU job.</li>
+    <li>Many GPU threads each work on a different piece of the data.</li>
+    <li>The CPU waits until the GPU has finished.</li>
+    <li>The results are copied back to the CPU’s memory.</li>
   </ol>
-  <h3>Serial vs parallel</h3>
+  <h3>One after another, or all at once</h3>
   <ol class="steps">
-    <li>Serial row: Task 1, then 2, then 3, then 4. Four time steps.</li>
-    <li>Parallel column: the same four tasks in one time step, only if they can run together.</li>
+    <li>One after another: task 1, then 2, then 3, then 4. That takes four steps.</li>
+    <li>All at once: the same four tasks run together, if they do not need each other. That takes one step.</li>
   </ol>
-  <h3>Energy as area</h3>
+  <h3>Why energy is power times time</h3>
   <ol class="steps">
-    <li>Horizontal axis: time. Vertical axis: power.</li>
-    <li>Energy is the area of the rectangle.</li>
-    <li>A taller, much narrower rectangle can have less area. That is the GPU in the worked example.</li>
+    <li>Time goes along the bottom. Power goes up the side.</li>
+    <li>Energy is the area of that box.</li>
+    <li>The GPU box is taller (more power) but much narrower (less time), so its area is smaller. It uses less energy.</li>
   </ol>
 
   <h2>Formulas and worked examples</h2>
